@@ -5,23 +5,99 @@ XData UrlMap
 {
 <Routes>
 <Route Url="/" Method="GET" Call="Home"/>
-<Route Url="/api/:action" Method="GET" Call="Read"/>
+<Route Url="/api/do_this_first" Method="GET" Call="DoThisFirst"/>
+<Route Url="/api/next_lot" Method="GET" Call="NextLot"/>
+<Route Url="/api/supplier_on_time" Method="GET" Call="SupplierOnTime"/>
+<Route Url="/api/expiring_inventory" Method="GET" Call="ExpiringInventory"/>
+<Route Url="/api/late_sales_orders" Method="GET" Call="LateSalesOrders"/>
+<Route Url="/api/revenue_by_product" Method="GET" Call="RevenueByProduct"/>
+<Route Url="/api/humidity_risk" Method="GET" Call="HumidityRisk"/>
+<Route Url="/api/list_issues" Method="GET" Call="ListIssues"/>
+<Route Url="/api/docs" Method="GET" Call="Docs"/>
+<Route Url="/api/openapi.json" Method="GET" Call="Spec"/>
+<Route Url="/swagger/swagger-ui.css" Method="GET" Call="Styles"/>
+<Route Url="/swagger/swagger-ui-bundle.js" Method="GET" Call="Script"/>
+<Route Url="/api/docs/" Method="GET" Call="Docs"/>
 <Route Url="/api/create_issue" Method="POST" Call="Create"/>
 </Routes>
 }
 
 ClassMethod Home() As %Status
 {
-    set %response.ContentType="text/html"
-    set file=##class(%Stream.FileCharacter).%New()
-    do file.LinkToFile("/rush/src/index.html")
+    quit ..Asset("index.html","text/html")
+}
+
+ClassMethod Asset(name As %String, mime As %String) As %Status
+{
+    set %response.ContentType=mime
+    set file=##class(%Stream.FileBinary).%New()
+    do file.LinkToFile("/rush/src/"_name)
     do file.OutputToDevice()
     quit 1
 }
 
+ClassMethod DoThisFirst() As %Status
+{
+    quit ..Read("do_this_first")
+}
+
+ClassMethod NextLot() As %Status
+{
+    quit ..Read("next_lot")
+}
+
+ClassMethod SupplierOnTime() As %Status
+{
+    quit ..Read("supplier_on_time")
+}
+
+ClassMethod ExpiringInventory() As %Status
+{
+    quit ..Read("expiring_inventory")
+}
+
+ClassMethod LateSalesOrders() As %Status
+{
+    quit ..Read("late_sales_orders")
+}
+
+ClassMethod RevenueByProduct() As %Status
+{
+    quit ..Read("revenue_by_product")
+}
+
+ClassMethod HumidityRisk() As %Status
+{
+    quit ..Read("humidity_risk")
+}
+
+ClassMethod ListIssues() As %Status
+{
+    quit ..Read("list_issues")
+}
+
+ClassMethod Docs() As %Status
+{
+    quit ..Asset("docs.html","text/html")
+}
+
+ClassMethod Spec() As %Status
+{
+    quit ..Asset("openapi.json","application/json")
+}
+
+ClassMethod Styles() As %Status
+{
+    quit ..Asset("swagger/swagger-ui.css","text/css")
+}
+
+ClassMethod Script() As %Status
+{
+    quit ..Asset("swagger/swagger-ui-bundle.js","application/javascript")
+}
+
 ClassMethod Read(action As %String) As %Status
 {
-    if action="create_issue" set %response.Status="405 Method Not Allowed" quit 1
     set today=^Rush("today")
     if action="next_lot" set today=$get(%request.Data("today",1),today)
     quit ..Send(##class(Rush.Service).Query(action,today,^Rush("limit"),$get(%request.Data("product",1)),$get(%request.Data("location",1))))
