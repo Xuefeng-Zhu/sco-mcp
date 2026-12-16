@@ -4,6 +4,7 @@ import csv
 import json
 import os
 import unittest
+import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
@@ -20,15 +21,64 @@ def source(name):
         yield from csv.DictReader(stream)
 
 
-def api(action, **params):
+def fetch(action, **params):
     auth = "superuser:"+os.getenv("SCO_PASSWORD","SYS")
     headers = {"Authorization":"Basic "+base64.b64encode(auth.encode()).decode()}
     request = Request(BASE+action+"?"+urlencode(params), headers=headers)
     with urlopen(request,timeout=15) as response:
-        return json.load(response)
+        assert response.status == 200
+        return response.headers.get_content_type(), response.read().decode()
+
+
+def api(action, **params):
+    mime, body = fetch(action, **params)
+    assert mime == "application/json"
+    return json.loads(body)
 
 
 class TestWarehouse(unittest.TestCase):
+    def test_docs(self):
+        spec = api("openapi.json")
+        self.assertRegex(spec["openapi"], r"^3\.0\.\d+$")
+        self.assertTrue(spec["info"]["version"] and spec["info"]["title"])
+        self.assertEqual(spec["servers"][0]["url"], "/rush/api")
+        self.assertEqual(spec["components"]["securitySchemes"]["basicAuth"],
+                         {"type":"http", "scheme":"basic"})
+        self.assertEqual(spec["security"], [{"basicAuth":[]}])
+        source_text = (ROOT / "src/Rush/API.cls").read_text()
+        routes = ET.fromstring(source_text[source_text.index("<Routes>"):source_text.index("</Routes>")+9])
+        expected = {(r.get("Url")[4:], r.get("Method").lower()) for r in routes
+                    if r.get("Url").startswith("/api/") and r.get("Url") not in
+                    {"/api/docs", "/api/docs/", "/api/openapi.json"}}
+        self.assertEqual(expected, {(path, method) for path, item in spec["paths"].items()
+                                    for method in item})
+        for path, method in expected:
+            operation = spec["paths"][path][method]
+            self.assertEqual(operation["operationId"], path[1:])
+            responses = operation["responses"]
+            self.assertIn("401", responses)
+            schema = responses["200"]["content"]["application/json"]["schema"]
+            self.assertIn("today", schema["required"])
+        for url in ("docs", "docs/"):
+            mime, html = fetch(url)
+            self.assertEqual(mime, "text/html")
+            self.assertIn("SwaggerUIBundle", html)
+            self.assertIn("/rush/api/openapi.json", html)
+        params = spec["paths"]["/next_lot"]["get"]["parameters"]
+        self.assertIsNotNone(api("next_lot", **{p["name"]:p["example"] for p in params})["lot"])
+        with self.assertRaises(HTTPError) as exc:
+            urlopen(BASE+"openapi.json", timeout=15)
+        self.assertEqual(exc.exception.code, 401)
+
+    def test_priorities(self):
+        result = api("do_this_first")
+        self.assertEqual(result["actions"], [
+            "Review 410 PART010 units expiring 2026-12-12",
+            "Call North Pole Confections (55.6% on time)",
+            "Check LOC-WARE-001 on 2026-12-14 (89% RH)",
+        ])
+        self.assertEqual(result, api("do_this_first"))
+
     def test_day_21_rejected_even_after_midnight(self):
         # PART004 has an in-stock lot expiring Jan 1 at 11:05.
         result = api("next_lot",product="PART004",today="2026-12-11")

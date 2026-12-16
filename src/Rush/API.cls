@@ -30,7 +30,12 @@ ClassMethod Home() As %Status
 ClassMethod Asset(name As %String, mime As %String) As %Status
 {
     set %response.ContentType=mime
-    set file=##class(%Stream.FileBinary).%New()
+    if mime["text/" {
+        set file=##class(%Stream.FileCharacter).%New()
+        set file.TranslateTable="UTF8"
+    } else {
+        set file=##class(%Stream.FileBinary).%New()
+    }
     do file.LinkToFile("/rush/src/"_name)
     do file.OutputToDevice()
     quit 1
