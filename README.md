@@ -125,6 +125,6 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 | IPM Package Deployment | [module.xml](module.xml) installed locally with zpm by [setup.sh](setup.sh) | +2 |
 | Community Idea implementation — [DPI-I-767](https://ideas.intersystems.com/ideas/DPI-I-767) interactive API docs for %CSP.REST | [`/rush/api/docs`](http://localhost:52773/rush/api/docs) | +4 |
 | Online Demo | TODO. Loopback stack, private tunnel instructions, read-only MCP and [screenshot](docs/dashboard.jpg) available. No public instance. | — |
-| First Article on Developer Community | TODO | — |
+| First Article on Developer Community | [Which Lot Ships Today? Teaching an AI Agent to Read InterSystems Supply Chain Orchestrator](https://community.intersystems.com/post/which-lot-ships-today-teaching-ai-agent-read-intersystems-supply-chain-orchestrator) | +2 |
 | Video | TODO | — |
-| Complete the Survey | TODO | — |
+| Complete the Survey | Completed on 2026-12-16 ([SCO contest questionnaire](https://forms.cloud.microsoft/r/AGuRKF5Jpn)) | +1 |
