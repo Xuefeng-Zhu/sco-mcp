@@ -2,7 +2,7 @@
 
 Pick a supplier, see its late and overdue shipments line by line, and decide whom to call. The data comes from five read-only SQL views in the `Rush_BI` schema. They ship in the IPM package with the other Rush classes, so `./setup.sh` installs them.
 
-**Tableau Public report:** [SCO MCP – Sam's Monday Supplier Call List](https://public.tableau.com/app/profile/frank.zhu7691/viz/SCOMCPSamsMondaySupplierCallList/Dashboard1). Click a supplier bar to filter the late shipments and call list.
+**Tableau Public report:** [SCO MCP – Sam's Monday Supplier Call List](https://public.tableau.com/app/profile/frank.zhu7691/viz/SCOMCPSamsMondaySupplierCallList/Dashboard1). Click a supplier bar to filter the late shipments and call list. The report shows exact committed and actual arrival dates. It sorts shipments by maximum `DaysLate`, largest first, so a delay counts once even when a shipment has several lines.
 
 ## Views
 
