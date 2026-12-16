@@ -1,0 +1,9 @@
+.git
+.runtime
+bi
+tests
+docs
+video
+mcp_server
+weather
+**/__pycache__

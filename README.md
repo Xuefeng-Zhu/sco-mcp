@@ -51,6 +51,19 @@ Explore the same requests in [Swagger UI](http://localhost:52773/rush/api/docs) 
 
 **Local demo only.** The gateway uses the starter credentials. MCP HTTP has no login and is read-only by default. Keep both ports private. For a hosted demo use a private tunnel or authenticated TLS proxy, a dedicated least-privilege account and a matching MCP host/origin allowlist. Do not expose the management portal or demo credentials. Nothing is deployed by setup beyond the local Docker host.
 
+## Online demo (InterSystems Developer Cloud)
+
+The root [`Dockerfile`](Dockerfile) builds one self-contained SCO image for [Developer Cloud](https://cloud.sandbox.developer.intersystems.com/). At build time it installs the IPM module in SC, imports the pinned organizer CSVs, builds the cubes and attaches the humidity poller. The humidity series is computed in-process (`WEATHER_URL=builtin`), so there is no weather container. Local Docker Compose setup above does not use this file.
+
+| Developer Cloud setting | Value |
+| --- | --- |
+| Repository / branch | `Xuefeng-Zhu/sco-mcp` / `devcloud` |
+| IRIS init method | `SC:##class(Rush.DevCloud).Init()` |
+| Port | default (52773, bundled web server) |
+| Variables | none required. Optional: `RUSH_ADMIN_PASSWORD` sets the `superuser` password |
+
+After deploy, `/` redirects to the dashboard at `/rush/`. REST is under `/rush/api/...`, Swagger UI at `/rush/api/docs`, and a read-only MCP endpoint (Streamable HTTP, stateless JSON) at `/rush/mcp`. The online demo is public and read-only: no login on `/rush`, `create_issue` answers 403 and is not listed as an MCP tool. The starter account passwords are replaced with random ones at build time. Check the image locally with `docker compose -f devcloud/compose.yaml up --build -d` and run the init method as shown in [devcloud/compose.yaml](devcloud/compose.yaml).
+
 ## Client configuration
 
 Use the absolute clone path. The stdio examples launch the server inside the running container with no host Python dependencies. Docker must be on the desktop client's PATH. Replace `/absolute/holiday-rush` in the example.
@@ -137,7 +150,7 @@ Look for `sco-mcp` version `1.0.0` and a class check of `1`. With the full stack
 | Docker Container Usage | Four services in [compose.yaml](compose.yaml) | +2 |
 | IPM Package Deployment | [module.xml](module.xml) · [local installation and verification](#verify-the-sco-components-with-ipm). Public registry publication pending. | — |
 | Community Idea implementation — [DPI-I-767](https://ideas.intersystems.com/ideas/DPI-I-767) (Community Opportunity) | [Rush.API](src/Rush/API.cls) serves [Swagger UI](http://localhost:52773/rush/api/docs) using the bundled [OpenAPI spec](src/openapi.json). Sam can test the lot cutoff before shipping. [Tests](tests/test_api.py) compare the spec to this app’s routes. | +4 |
-| Bug reports for SCO | [#91 Scenario Analysis API: PATCH returns 404 for a template without validation](https://github.com/intersystems-community/sco-bug-reports/issues/91), [#92 Deleting a validation rule leaves a stale template mapping that PATCH rejects](https://github.com/intersystems-community/sco-bug-reports/issues/92). Two reproducible reports score 2 + 1 under the contest rules, subject to review. | +3 |
+| Bug reports for SCO | [#91 Scenario Analysis API: PATCH returns 404 for a template without validation](https://github.com/intersystems-community/sco-bug-reports/issues/91), [#92 Deleting a validation rule leaves a stale template mapping that PATCH rejects](https://github.com/intersystems-community/sco-bug-reports/issues/92), [#93 Transformation rule PUT rejects the empty preprocessor returned by GET](https://github.com/intersystems-community/sco-bug-reports/issues/93). The contest caps bug points at 3, subject to review. | +3 |
 | Online Demo | TODO. Loopback stack, private tunnel instructions, read-only MCP and [screenshot](docs/dashboard.jpg) available. No public instance. | — |
 | First Article on Developer Community | [Which Lot Ships Today? Teaching an AI Agent to Read InterSystems Supply Chain Orchestrator](https://community.intersystems.com/post/which-lot-ships-today-teaching-ai-agent-read-intersystems-supply-chain-orchestrator) | +2 |
 | Second Article on Developer Community | [Chinese translation: 今天该发哪一批货？教 AI Agent 读懂 InterSystems Supply Chain Orchestrator](https://cn.community.intersystems.com/post/%E4%BB%8A%E5%A4%A9%E8%AF%A5%E5%8F%91%E5%93%AA%E4%B8%80%E6%89%B9%E8%B4%A7%EF%BC%9F%E6%95%99-ai-agent-%E8%AF%BB%E6%87%82-intersystems-supply-chain-orchestrator) | +1 |
