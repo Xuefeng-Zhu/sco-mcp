@@ -1,6 +1,15 @@
 # Verification report
 
-**Passed on December 15, 2026.** The runnable revision was `b52397c`. Subsequent commits add documentation and captured evidence. No push, public deployment, contest submission or upstream bug report was made.
+## December 16, 2026 · Automatic docs and warehouse history
+
+- Compiled Rush.AutoDocs, Rush.API, Rush.MCP, Rush.Service and Rush.DevCloud in an isolated IRIS Community 2026.1 ARM64 container. The warehouse schema served over HTTP matched the generated public profile exactly and passed OpenAPI validation. Both Swagger UI paths, CSS and JavaScript returned HTTP 200.
+- Loaded [a second dispatch class](tests/fixtures/AutoDocsProof.cls) in that container. Its inherited docs and schema responded over HTTP. A lookup of bin 12 returned `{"bin":12}`. After recompilation the schema changed from `/bins/{bin}` (integer) to `/aisles/{bin}` (string) and showed the new summary without hand-editing any OpenAPI document. [Repeat the check](docs/automatic-api-docs.md).
+- Ran `python3 tests/test_autodocs.py` with OpenAPI validation and `python3 tests/test_history.py`. All five checks passed. The [zone dataset](src/data/warehouse-humidity.csv) gives 8, 5 and 1 high days across three zones. The cloud image check validates that ranking and the generated public schema before marking a build ready.
+- The full x86-64 SCO image rejected the local ARM CPU. The IRIS test covers class compilation and documentation, while the earlier Linux checks below describe their original revisions.
+
+## December 15, 2026 · Initial Linux verification
+
+The runnable revision was `b52397c`. These historical checks predate the current online demo, expanded tool list and [contest submissions](README.md#bonus-table).
 
 ## Environment and install
 
@@ -92,4 +101,3 @@ Curl returned the CrunchCo HTML. Headless Chromium through the gateway showed 52
 - Anonymous access returned 401 without a browser challenge on the unmodified gateway. Setup adds the Basic challenge for /rush/. The demo image also needs the IPM mapping in SC. These are installation observations.
 - The SDK emits a nonfatal Pydantic settings warning about the lifespan annotation on stderr. Both transports passed. Desktop client applications themselves, ARM and other host platforms were not tested.
 - The app targets this static contest snapshot and one warehouse. Deduplication assumes the configured single polling worker. The mock is synthetic. Production deployment would need identity, TLS, operational monitoring and real forecast data. The MCP write confirmation is a client responsibility.
-- Article, video, survey and any public demo or submission remain outside this local build. No data files, Docker volumes or credentials beyond the known demo defaults are included.
