@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrunchCo &#8226; Warehouse dispatch</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#103f3b;--mint:#bbefc2;--rust:#a23818;background:#f0f6f4;color:var(--ink);font:16px/1.45 "Trebuchet MS",Arial,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1180px;padding:24px;margin:auto}
+header,section,form,.line,.mast{display:flex;align-items:center;gap:16px}
+header,.mast,.line{justify-content:space-between}
+header{margin-bottom:20px}
+.mast{gap:10px;font-size:23px;letter-spacing:-1px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1.4px}
+h2{font-size:19px;letter-spacing:-.4px}
+section{background:var(--ink);color:white;padding:24px 28px;border-radius:14px;justify-content:space-between}
+form{margin-top:14px;gap:8px}
+input,button{padding:11px 15px;font:inherit;border:none;border-radius:6px;font-weight:bold;color:var(--ink)}
+input{width:145px}
+button{background:var(--mint);cursor:pointer}
+button:hover{background:white}
+:focus-visible{outline:3px solid #f5b949}
+output{border-left:2px dashed #75a89c;display:grid;gap:4px;padding:5px 0 5px 28px;width:52%;overflow-wrap:anywhere}
+output strong{font-size:21px;color:var(--mint)}
+code{font-size:14px}
+.stats,.columns{display:grid;gap:26px;grid-template-columns:1fr 1fr}
+.stats{grid-template-columns:repeat(3,1fr);margin:22px 0;padding:0 24px}
+.stats b{font-size:30px;letter-spacing:-1px;margin-right:8px}
+small{display:block;color:#506d67;font-size:14px}
+article{background:white;padding:20px 24px;border-radius:12px;min-width:0}
+.line{font-size:14px;gap:8px;margin-top:10px}
+.line b{white-space:nowrap}
+.line span{flex:1}
+meter{width:26%;height:16px}
+meter::-webkit-meter-optimum-value{background:#287b70}
+#revenue span{text-transform:capitalize}
+.weather{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+#days{display:flex;gap:5px;margin-top:12px}
+#days div{background:#e4f3ef;border-radius:6px;text-align:center;font-size:13px;padding:7px 2px;flex:1}
+#days .high{background:#ffe7d8;color:var(--rust)}
+#days b{display:block;font-size:17px}
+#alerts p{margin-top:6px;font-size:14px}
+#message{color:var(--rust)}
+@media(max-width:850px){
+section,.stats,.columns,.weather{display:grid;grid-template-columns:1fr;gap:16px}
+output{width:100%;padding:12px 0 0;border:none;border-top:1px dashed #75a89c}
+main{padding:14px}header{font-size:14px}.mast{font-size:18px}
+article,section{padding:16px}.stats{padding:0 8px}
+meter{width:20%}input,button{padding:10px}input{width:120px}
+#days{gap:2px}#days b{font-size:14px}.weather>div{min-width:0}
+}
+</style>
+<main>
+<header><div class="mast"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
+<path fill="#103f3b" d="M1 10 17 1 33 10V27L17 36 1 27Z"/>
+<path stroke="#bbefc2" stroke-width="2" fill="none" d="M1 10 17 19 33 10M17 19V36M9 5 25 14V22"/>
+</svg><b>CrunchCo</b></div><div id="date">Loading snapshot...</div></header>
+<section>
+<div><h1>Warehouse dispatch</h1>
+<form><input aria-label="Product ID" value="PART004" required maxlength="64"><button>Find next lot</button></form></div>
+<output aria-live="polite">Checking stock...</output>
+</section>
+<p id="message" role="alert"></p>
+<div class="stats">
+<div><b id="soon">--</b> expiring soon<small id="stock"></small></div>
+<div><b id="late">--</b> late orders<small>Past committed delivery and still active</small></div>
+<div><b id="high">--</b> humid days<small id="threshold"></small></div>
+</div>
+<div class="columns">
+<article><h2>Supplier on-time delivery</h2><small>On time / received, lowest rate first</small><div id="suppliers"></div></article>
+<article><h2>Revenue by product</h2><small>Closed sales orders in USD</small><div id="revenue"></div></article>
+</div>
+<article class="weather">
+<div><h2>Warehouse humidity</h2><small id="site"></small><div id="days"></div></div>
+<div><h2>Open humidity issues</h2><div id="alerts"></div></div>
+</article>
+</main>
+<script>
+const el = s => document.querySelector(s)
+const add = (parent,tag,text='',cls='') => {
+  const node = document.createElement(tag)
+  node.textContent = text
+  node.className = cls
+  parent.append(node)
+  return node
+}
+async function get(path) {
+  const res = await fetch('api/'+path)
+  if (!res.ok) throw Error('Check your connection and sign in again.')
+  return res.json()
+}
+const number = n => n.toLocaleString('en-US')
+async function pick(e) {
+  e?.preventDefault()
+  const out = el('output')
+  out.textContent = 'Checking stock...'
+  el('button').disabled = true
+  try {
+    const {lot,product,excluded_through} = await get('next_lot?product='+encodeURIComponent(el('input').value.trim()))
+    out.replaceChildren()
+    add(out,'strong',lot ? product+'  |  '+number(lot.quantity)+' units  |  '+lot.location : 'No eligible lot for '+product)
+    if (lot) add(out,'code',lot.id)
+    add(out,'div',(lot?'Expires '+lot.expiry+'   /   ':'')+'Requires expiry after '+excluded_through)
+  } catch (error) {out.textContent = error.message}
+  finally {el('button').disabled=false}
+}
+el('form').onsubmit=pick
+pick()
+const views = {
+  expiring_inventory(r) {
+    el('#date').textContent = 'Snapshot  |  '+r.today
+    el('#soon').textContent = r.percent+'%'
+    el('#stock').textContent = number(r.expiring)+' units through '+r.through
+  },
+  late_sales_orders(r) {el('#late').textContent=number(r.count)},
+  supplier_on_time(r) {
+    for (const s of r.suppliers) {
+      const row = add(el('#suppliers'),'div','','line')
+      const name = add(row,'span',s.name)
+      add(name,'small',s.on_time+' / '+s.received)
+      const bar = add(row,'meter')
+      bar.max=100
+      bar.value=s.percent
+      bar.setAttribute('aria-label',s.name)
+      add(row,'b',s.percent.toFixed(1)+'%')
+    }
+  },
+  revenue_by_product(r) {
+    for (const p of r.products) {
+      const row = add(el('#revenue'),'div','','line')
+      add(row,'span',p.name.toLowerCase())
+      add(row,'b',p.usd.toLocaleString('en-US',{style:'currency',currency:'USD'}))
+    }
+  },
+  humidity_risk(r) {
+    el('#high').textContent=r.high_days.reduce((n,d)=>n+d.value,0)
+    el('#threshold').textContent='Above '+r.threshold+'% in the seven-day forecast'
+    el('#site').textContent=r.forecast[0].location
+    for (const f of r.forecast) {
+      const day=add(el('#days'),'div',f.day.slice(5).replace('-','/'),f.risk==='High'?'high':'')
+      add(day,'b',f.humidity+'%')
+    }
+  },
+  list_issues(r) {
+    const items=r.issues.filter(i=>i.category==='Humidity')
+    for(const i of items.reverse()) add(el('#alerts'),'p',i.description)
+    if (!items.length) add(el('#alerts'),'p','No open humidity issues.')
+  }
+}
+for(const [path,render] of Object.entries(views)) {
+  get(path).then(render).catch(()=>add(el('#message'),'p','Could not load '+path.replaceAll('_',' ')+'. Refresh to retry.'))
+}
+</script>
+</html>
