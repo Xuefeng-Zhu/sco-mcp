@@ -40,7 +40,8 @@ class TestAutoDocs(unittest.TestCase):
         for live in (True, False):
             spec = warehouse(public=live, readonly=live)
             routes = spec["paths"]
-            self.assertEqual(len(routes), 8 if live else 9)
+            self.assertEqual(len(routes), 8 if live else 10)
+            self.assertEqual("/close_issue" in routes, not live)
             self.assertEqual("/create_issue" in routes, not live)
             self.assertEqual("security" in spec, not live)
             self.assertNotIn("/mcp", routes)

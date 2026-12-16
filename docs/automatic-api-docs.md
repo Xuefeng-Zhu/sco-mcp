@@ -6,7 +6,7 @@
 
 1. Open [Swagger UI](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) and expand **GET /next_lot**. Choose **Try it out**.
 2. Use `PART004` at `LOC-WARE-001`. With `today=2026-12-10`, the 70 units expiring January 1 are eligible. Change the date to `2026-12-11`. The same lot now has exactly 21 days remaining, so the response selects 93 units expiring January 4.
-3. Open [the generated document](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json). The public demo offers eight read operations. The authenticated local installation also describes the write operation. Its **Try it out** button creates a real issue.
+3. Open [the generated document](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json). The public demo offers eight read operations. The authenticated checkout also documents two writes. Executing them creates a real local Issue or records a completed inspection on an open humidity Issue.
 
 ## How a new class gets a docs page
 

@@ -49,7 +49,18 @@ meter::-webkit-meter-optimum-value{background:#287b70}
 #zones meter{display:block;margin:5px 0;width:100%}
 #zones div:first-child meter::-webkit-meter-optimum-value{background:var(--rust)}
 #alerts p{margin-top:6px;font-size:14px}
-#message{color:var(--rust)}
+#message,.failure{color:var(--rust)}
+#alerts>div{padding:6px 0;border-bottom:1px solid #dce9e5}
+#alerts button{font-size:14px;padding:7px 10px}
+#alerts button:hover{background:#a1e1ac}
+#alerts .inspect{margin:6px 0;background:#e4f3ef}
+#alerts form{display:block;margin:8px 0;font-size:14px}
+#alerts textarea{display:block;width:100%;margin:6px 0;padding:8px;color:inherit;font:inherit;border:1px solid #759e92;border-radius:5px}
+#alerts .cancel{background:transparent;margin-left:4px}
+#native{color:inherit;font-size:15px}
+#notice{font-size:14px;margin-top:6px}
+#notice:empty{display:none}
+footer{margin:16px 0;text-align:center}
 @media(max-width:850px){
 section,.stats,.columns,.weather{display:grid;grid-template-columns:1fr;gap:16px}
 output{width:100%;padding:12px 0 0;border:none;border-top:1px dashed #75a89c}
@@ -82,13 +93,14 @@ meter{width:20%}input,button{padding:10px}input{width:120px}
 </div>
 <article class="weather">
 <div><h2>Warehouse humidity</h2><small id="site"></small><div id="days"></div></div>
-<div><h2>Open humidity issues</h2><div id="alerts"></div></div>
+<div><h2>Open humidity issues</h2><small id="mode"></small><div id="alerts"></div><div id="notice" role="status"></div></div>
 <div id="history" hidden>
 <h2>Where to inspect first</h2>
 <small id="period"></small>
 <div id="zones"></div>
 </div>
 </article>
+<footer><a id="native" hidden target="_blank" rel="noopener"></a></footer>
 </main>
 <script>
 const el = s => document.querySelector(s)
@@ -109,7 +121,7 @@ async function pick(e) {
   e?.preventDefault()
   const out = el('output')
   out.textContent = 'Checking stock...'
-  el('button').disabled = true
+  el('section form button').disabled = true
   try {
     const {lot,product,excluded_through} = await get('next_lot?product='+encodeURIComponent(el('input').value.trim()))
     out.replaceChildren()
@@ -117,10 +129,48 @@ async function pick(e) {
     if (lot) add(out,'code',lot.id)
     add(out,'div',(lot?'Expires '+lot.expiry+'   /   ':'')+'Requires expiry after '+excluded_through)
   } catch (error) {out.textContent = error.message}
-  finally {el('button').disabled=false}
+  finally {el('section form button').disabled=false}
 }
 el('form').onsubmit=pick
 pick()
+function inspection(row, issue) {
+  const start = add(row,'button','Record inspection','inspect')
+  start.onclick = () => {
+    start.hidden = true
+    const form = add(row,'form')
+    const label = add(form,'label','What did you check at '+issue.location+'?')
+    const note = add(label,'textarea')
+    note.maxLength = 512
+    note.required = true
+    note.rows = 2
+    note.focus()
+    const save = add(form,'button','Close issue')
+    const cancel = add(form,'button','Cancel','cancel')
+    cancel.type = 'button'
+    cancel.onclick = () => { form.remove(); start.hidden = false; start.focus() }
+    const error = add(form,'div','','failure')
+    error.setAttribute('role','alert')
+    form.onsubmit = async event => {
+      event.preventDefault()
+      if (!note.value.trim()) { error.textContent='Add a short note before closing.'; note.focus(); return }
+      save.disabled = cancel.disabled = note.disabled = true
+      try {
+        const response = await fetch('api/close_issue',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({id:issue.id,note:note.value.trim()})
+        })
+        const result = await response.json()
+        if (!response.ok || result.status!=='closed') throw Error(result.error || 'Refresh to check the issue status.')
+        row.remove()
+        if (!el('#alerts').childElementCount) add(el('#alerts'),'p','No open humidity issues.')
+        el('#notice').textContent='Inspection saved. Closed the '+issue.description.slice(0,10)+' issue for '+issue.location+'.'
+      } catch (e) {
+        error.textContent=e.message
+        save.disabled = cancel.disabled = note.disabled = false
+      }
+    }
+  }
+}
 const views = {
   do_this_first({actions}) {
     el('#priority span').textContent = actions.map((a,i)=>i ? a[0].toLowerCase()+a.slice(1) : a).join(' · then ') || 'No urgent actions.'
@@ -176,7 +226,16 @@ const views = {
   },
   list_issues(r) {
     const items=r.issues.filter(i=>i.category==='Humidity')
-    for(const i of items.reverse()) add(el('#alerts'),'p',i.description)
+    const native = el('#native')
+    native.href = r.local ? '/csp/sc/_DeepSee.UserPortal.DashboardViewer.zen?DASHBOARD=Rush/Dispatch.dashboard' : 'deepsee.png'
+    native.textContent = r.local ? 'Open the native DeepSee dashboard' : 'Preview the native DeepSee dashboard (snapshot)'
+    native.hidden = false
+    el('#mode').textContent = r.local ? 'After checking dry storage, record the result to close an issue.' : 'Read-only demo. Use the local dashboard to record inspections.'
+    for (const i of items.reverse()) {
+      const row=add(el('#alerts'),'div')
+      add(row,'p',i.description)
+      if (r.local && i.can_close) inspection(row,i)
+    }
     if (!items.length) add(el('#alerts'),'p','No open humidity issues.')
   }
 }
