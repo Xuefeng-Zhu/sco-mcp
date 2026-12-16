@@ -34,6 +34,12 @@ async def request(action, **fields):
 
 
 @server.tool(annotations=read)
+async def do_this_first() -> dict[str, object]:
+    """List up to three warehouse actions in priority order for the snapshot."""
+    return await request("do_this_first")
+
+
+@server.tool(annotations=read)
 async def supplier_on_time() -> dict[str, object]:
     """Rank suppliers by on-time percentage, worst first. Includes receipt counts."""
     return await request("supplier_on_time")

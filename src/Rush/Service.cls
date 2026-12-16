@@ -28,6 +28,21 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
         return [tuple(row) for row in iris.sql.exec(query,*args)]
     def kpi(weather):
         return json.loads(iris.cls("Rush.Service").KPI(int(weather)))["values"]
+    def supplier_rates():
+        names = dict(rows("SELECT uid,name FROM SC_Data.Supplier"))
+        suppliers = []
+        for item in kpi(False):
+            d = item["details"]
+            count,base = d["rawValue"] or 0,d["baseValue"]
+            if base:
+                code = item["label"]
+                suppliers.append(dict(supplier=code,name=names[code],received=base,on_time=count,
+                                      percent=round(100*count/base,1)))
+        return sorted(suppliers,key=lambda r:(r["percent"],r["supplier"]))
+    def late_orders():
+        return rows("""SELECT uid,customerId,committedDeliveryDate FROM SC_Data.SalesOrder
+                         WHERE orderStatus<>'Closed' AND committedDeliveryDate<?
+                         ORDER BY committedDeliveryDate,uid""",today+" 00:00:00")
     try:
         snapshot = date.fromisoformat(today)
         cutoff = (snapshot+timedelta(days=21)).isoformat()
@@ -52,17 +67,32 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
             uid,site,expires,qty,uom = picks[0]
             lot = dict(id=uid,location=site,expiry=str(expires)[:10],quantity=float(qty),unit=uom)
         result.update(product=product,excluded_through=cutoff,lot=lot)
+    elif action == "do_this_first":
+        actions = []
+        # Stock inside the exclusion window needs review, never a shipping recommendation.
+        stock = rows("""SELECT TOP 1 productId,expirationDate,quantity FROM SC_Data.ProductInventory
+                        WHERE quantity>0 AND expirationDate>=? AND expirationDate<?
+                        ORDER BY expirationDate,uid""",today+" 00:00:00",eligible+" 00:00:00")
+        if stock:
+            code,expiry,qty = stock[0]
+            actions.append(f"Review {float(qty):g} {code} units expiring {str(expiry)[:10]}")
+        suppliers = supplier_rates()
+        if suppliers and suppliers[0]["on_time"] < suppliers[0]["received"]:
+            worst = suppliers[0]
+            actions.append(f"Call {worst['name']} ({worst['percent']:.1f}% on time)")
+        peak = rows("""SELECT TOP 1 Warehouse,ForecastDay,Humidity FROM Rush.Forecast
+                       WHERE Humidity>? ORDER BY Humidity DESC,ForecastDay,Warehouse""",threshold)
+        if peak:
+            site,day,rh = peak[0]
+            actions.append(f"Check {site} on {day} ({rh}% RH)")
+        if len(actions) < 3:
+            overdue = late_orders()
+            if overdue:
+                uid,customer,due = overdue[0]
+                actions.append(f"Follow up with {customer} (due {str(due)[:10]})")
+        result["actions"] = actions
     elif action == "supplier_on_time":
-        names = dict(rows("SELECT uid,name FROM SC_Data.Supplier"))
-        suppliers = []
-        for item in kpi(False):
-            d = item["details"]
-            count,base = d["rawValue"] or 0,d["baseValue"]
-            if base:
-                code = item["label"]
-                suppliers.append(dict(supplier=code,name=names[code],received=base,on_time=count,
-                                      percent=round(100*count/base,1)))
-        result["suppliers"] = sorted(suppliers,key=lambda r:r["percent"])
+        result["suppliers"] = supplier_rates()
     elif action == "expiring_inventory":
         total = expired = soon = 0
         for qty,expiry in rows("SELECT quantity,expirationDate FROM SC_Data.ProductInventory WHERE quantity>0"):
@@ -74,9 +104,7 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
         result.update(units=total,expired=expired,expiring=soon,through=cutoff,
                       percent=round(100*soon/total,1) if total else None)
     elif action == "late_sales_orders":
-        orders = rows("""SELECT uid,customerId,committedDeliveryDate FROM SC_Data.SalesOrder
-                         WHERE orderStatus<>'Closed' AND committedDeliveryDate<?
-                         ORDER BY committedDeliveryDate,uid""",today+" 00:00:00")
+        orders = late_orders()
         result.update(count=len(orders),oldest=[dict(id=i,customer=c,due=str(d)[:10]) for i,c,d in orders[:5]])
     elif action == "revenue_by_product":
         sales = rows("""SELECT l.productId,p.name,SUM(l.value) FROM SC_Data.SalesOrderLine l

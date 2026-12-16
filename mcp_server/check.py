@@ -7,7 +7,7 @@ from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
 import os
 
-expected = {"supplier_on_time", "next_lot", "expiring_inventory", "late_sales_orders",
+expected = {"do_this_first", "supplier_on_time", "next_lot", "expiring_inventory", "late_sales_orders",
             "revenue_by_product", "list_issues", "humidity_risk"}
 
 

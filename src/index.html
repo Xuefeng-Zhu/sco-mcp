@@ -9,7 +9,10 @@ body{--ink:#103f3b;--mint:#bbefc2;--rust:#a23818;background:#f0f6f4;color:var(--
 main{max-width:1180px;padding:24px;margin:auto}
 header,section,form,.line,.mast{display:flex;align-items:center;gap:16px}
 header,.mast,.line{justify-content:space-between}
-header{margin-bottom:20px}
+header{margin-bottom:16px}
+header a{color:inherit;margin-left:auto}
+#priority{font-size:15px;margin-bottom:16px;overflow-wrap:anywhere}
+#priority b{color:var(--rust);margin-right:5px}
 .mast{gap:10px;font-size:23px;letter-spacing:-1px}
 h1,h2,p{margin:0}
 h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1.4px}
@@ -45,7 +48,7 @@ meter::-webkit-meter-optimum-value{background:#287b70}
 @media(max-width:850px){
 section,.stats,.columns,.weather{display:grid;grid-template-columns:1fr;gap:16px}
 output{width:100%;padding:12px 0 0;border:none;border-top:1px dashed #75a89c}
-main{padding:14px}header{font-size:14px}.mast{font-size:18px}
+main{padding:14px}header{font-size:14px;flex-wrap:wrap}.mast{font-size:18px}
 article,section{padding:16px}.stats{padding:0 8px}
 meter{width:20%}input,button{padding:10px}input{width:120px}
 #days{gap:2px}#days b{font-size:14px}.weather>div{min-width:0}
@@ -55,7 +58,8 @@ meter{width:20%}input,button{padding:10px}input{width:120px}
 <header><div class="mast"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
 <path fill="#103f3b" d="M1 10 17 1 33 10V27L17 36 1 27Z"/>
 <path stroke="#bbefc2" stroke-width="2" fill="none" d="M1 10 17 19 33 10M17 19V36M9 5 25 14V22"/>
-</svg><b>CrunchCo</b></div><div id="date">Loading snapshot...</div></header>
+</svg><b>CrunchCo</b></div><a href="api/docs">API docs</a><div id="date">Loading snapshot...</div></header>
+<p id="priority"><b>Do this first:</b> <span>Checking priorities...</span></p>
 <section>
 <div><h1>Warehouse dispatch</h1>
 <form><input aria-label="Product ID" value="PART004" required maxlength="64"><button>Find next lot</button></form></div>
@@ -108,6 +112,9 @@ async function pick(e) {
 el('form').onsubmit=pick
 pick()
 const views = {
+  do_this_first({actions}) {
+    el('#priority span').textContent = actions.map((a,i)=>i ? a[0].toLowerCase()+a.slice(1) : a).join(' · then ') || 'No urgent actions.'
+  },
   expiring_inventory(r) {
     el('#date').textContent = 'Snapshot  |  '+r.today
     el('#soon').textContent = r.percent+'%'
