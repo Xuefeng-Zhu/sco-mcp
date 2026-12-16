@@ -14,7 +14,7 @@ SCO MCP helps Sam pick the next shippable lot, call late suppliers, and act on h
 2. Read **Do this first** and review the 410 units of PART010 expiring December 12.
 3. Enter `PART004` and select **Find next lot**. Pick the 93 units expiring January 4.
 4. Call North Pole Confections about upcoming deliveries. Only 55.6% arrived on time.
-5. Check the December 14 humidity peak (89%) and match it to the open dry storage Issue. Start inspections at the receiving dock, where humidity exceeded 75% on eight of the previous 21 days.
+5. Check the [seven-day forecast](#humidity-data-integration) for the December 14 humidity peak (89%) and match it to the open dry storage Issue. Start inspections at the receiving dock, where humidity exceeded 75% on eight of the previous 21 days.
 6. Ask your MCP client “What should I do first, and which lot of PART004 can I ship?”
 
 > **Sam** Which lot should I pick for PART004 at LOC-WARE-001?  
@@ -72,7 +72,7 @@ The [native dashboard](src/Rush/Dispatch.cls) loads in the SC namespace when IPM
 
 To try the eight read-only tools, connect an MCP client using Streamable HTTP to `https://sco-mcp.developer.iris-cloud.app/rush/mcp`. The [OpenAPI document](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json) is generated from the installed REST routes. The local specification includes Basic authentication, Issue creation and inspection closure. On Developer Cloud, reads work without credentials. Both `POST /rush/api/create_issue` and `POST /rush/api/close_issue` return 403 and are absent from public OpenAPI and MCP discovery.
 
-The root [`Dockerfile`](Dockerfile) builds one self-contained SCO image for [Developer Cloud](https://cloud.sandbox.developer.intersystems.com/). At build time it installs the IPM module in SC, imports the pinned organizer CSVs, builds the cubes and attaches the humidity poller. The humidity series is computed in-process (`WEATHER_URL=builtin`), so there is no weather container. Local Docker Compose setup above does not use this file.
+The root [`Dockerfile`](Dockerfile) builds one self-contained SCO image for [Developer Cloud](https://cloud.sandbox.developer.intersystems.com/). At build time it installs the IPM module in SC, imports the pinned organizer CSVs, builds the cubes and installs the [SCO Data Integration pipeline](#humidity-data-integration). The humidity series is computed in-process (`WEATHER_URL=builtin`), so there is no weather container. Local Docker Compose setup above does not use this file.
 
 | Developer Cloud setting | Value |
 | --- | --- |
@@ -144,7 +144,7 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 
 ### Verify the SCO components with IPM
 
-[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. The published 1.1.0 package includes the automatic documentation classes and zone history. It predates the native dashboard and inspection workflow. An IPM-only install does not provision the dataset or start the web stack. For a working dashboard, run `./setup.sh` from a clean clone. It mounts the Python helpers, Swagger assets and CSV under `/rush/src`, imports the contest data and starts the gateway and weather service.
+[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. The published 1.1.0 package includes the automatic documentation classes and zone history. It predates the native dashboard, inspection workflow and forecast pipeline. An IPM-only install does not provision the dataset or start the web stack. For a working dashboard, run `./setup.sh` from a clean clone. It mounts the Python helpers, Swagger assets and CSV under `/rush/src`, imports the contest data and starts the gateway and weather service.
 
 For a local checkout mounted at `/rush`, setup runs `zpm "load /rush"`. To install [sco-mcp 1.1.0 from the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) on a fresh instance, open an IRIS terminal in **SC** and run the first line below. If setup already loaded the checkout, skip the first line. The remaining commands check the installed module and both API classes.
 
@@ -159,9 +159,18 @@ Look for `sco-mcp` version `1.1.0` and a result of `1` for both class checks. Wi
 
 ### Humidity data integration
 
-The local [Interoperability service](src/Rush/Weather.cls) runs every 60 seconds in `SC.Core.BP.SCDefaultProduction`. It requests a seven-day forecast from the [external mock](weather/server.py) and commits changed readings and new SCO Issues together. It rebuilds the weather cube when the forecast changes. Developer Cloud generates the same forecast in-process to fit its single container.
+**Task 3 uses SCO Data Integration, a Business KPI and SCO Issues.** Open the [live humidity response](https://sco-mcp.developer.iris-cloud.app/rush/api/humidity_risk) and look for `integration`. It identifies the target model, the transform, the seven readings and the UTC time the forecast last changed.
 
-This implementation uses an IRIS Interoperability business service for the HTTP poll. It does **not** configure an SCO Data Integration pipeline. The service owns the state needed to deduplicate alerts by warehouse and day. A completed inspection stays closed on equal or lower readings. An increase above the threshold or a return to high risk after a normal reading can trigger a new Issue. An already open Issue suppresses duplicates.
+1. [Rush.Weather](src/Rush/Weather.cls) polls the [external mock](weather/server.py) every 60 seconds. The [source check](src/forecast_feed.py) requires one reading per warehouse per day for the full week. Developer Cloud generates the same input in its single container. Both modes send a typed [forecast batch](src/Rush/ForecastBatch.cls) to the same queued operation.
+2. [Rush.LoadForecast](src/Rush/LoadForecast.cls) runs the [DTL mapping](src/Rush/MapForecast.cls) for each reading. The target is [SC.Data.RushForecast](src/SC/Data/RushForecast.cls), a custom SCO object keyed by warehouse and date. At the default threshold, 75% is normal and 76% is high.
+3. The operation commits the forecast and new `SC_Data.Issue` rows in one transaction. A failed write leaves the previous week intact. An open Issue suppresses duplicates. After an inspection, a higher reading above the limit or a return to high risk can trigger a new Issue.
+4. Changed forecasts rebuild the `RushWeather` cube. The `RushHumidDays` KPI counts three high days on December 13–15. Closing an Issue changes the open count while the KPI still shows three.
+
+**Inspect the pipeline locally.** Setup uses the SCO production utility to install both hosts under **Data Integration** in `SC.Core.BP.SCDefaultProduction`. This is a code-defined integration and requires no manual Workbench steps. In the SC namespace, open the production Message Viewer and trace a `Rush.ForecastBatch` from `Rush.Weather` to `Rush.LoadForecast`. Check the [model and message queries](STATUS.md#forecast-pipeline) or inspect the registered model directly.
+
+```sh
+curl -u superuser:SYS http://localhost:52773/api/SC/scmodel/v1/objects/RushForecast
+```
 
 ### Inside SCO
 

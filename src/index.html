@@ -203,7 +203,7 @@ const views = {
   humidity_risk(r) {
     el('#high').textContent=r.high_days.reduce((n,d)=>n+d.value,0)
     el('#threshold').textContent='Above '+r.threshold+'% in the seven-day forecast'
-    el('#site').textContent=r.forecast[0].location
+    el('#site').textContent=r.forecast[0].location+' · '+r.integration.readings+' readings via SCO Data Integration'
     if (r.history?.length) {
       const first = r.history[0]
       const action = first.high_days ? 'Start at the '+first.zone.toLowerCase()+'.' : 'No zones exceeded the threshold.'
