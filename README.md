@@ -18,10 +18,10 @@ One set of IRIS services drives the dashboard, authenticated REST API and seven 
 ## Clean install
 
 1. Use an x86-64 Linux Docker host with Compose v2, Bash, Git, curl, sha256sum or shasum, and internet access. Tested with 4 vCPUs and 16 GB RAM. Allow space for the SCO image and durable database. Ports 52773 and 8000 on loopback must be free. Python 3.9+ on the host is only needed for the API tests.
-2. Clone this local repository. For example, from its parent directory run the following.
+2. Clone the repository and run setup.
 
    ```sh
-   git clone ./app holiday-rush
+   git clone https://github.com/Xuefeng-Zhu/sco-mcp.git holiday-rush
    cd holiday-rush
    ./setup.sh
    ```
