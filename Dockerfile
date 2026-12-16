@@ -42,3 +42,6 @@ RUN iris start IRIS quietly \
     && rm -rf /dataset/* /tmp/zpm.xml /tmp/build.script /tmp/build.log
 
 EXPOSE 52773
+
+LABEL org.opencontainers.image.source="https://github.com/Xuefeng-Zhu/sco-mcp" \
+      org.opencontainers.image.version="1.1.0"
