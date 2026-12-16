@@ -7,7 +7,7 @@ from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
 import os
 
-expected = {"do_this_first", "supplier_on_time", "next_lot", "expiring_inventory", "late_sales_orders",
+expected = {"simulate_replenishment", "do_this_first", "supplier_on_time", "next_lot", "expiring_inventory", "late_sales_orders",
             "revenue_by_product", "list_issues", "humidity_risk"}
 
 
@@ -35,6 +35,10 @@ async def main():
             assert not result.isError, result
             print(tool.name, json.dumps(args), json.dumps(result.structuredContent))
             assert result.structuredContent
+            if tool.name == "simulate_replenishment":
+                assert result.structuredContent["blocked"] == 23
+                trial = await client.call_tool(tool.name, {"basis":"requested", "extra_packs":50})
+                assert trial.structuredContent["blocked"] == 6
             if args.get("live"):
                 assert result.structuredContent["live"]["status"] == "ok"
                 assert len(result.structuredContent["live"]["forecast"]) == 7

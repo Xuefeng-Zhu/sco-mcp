@@ -6,7 +6,7 @@
 
 1. Open [Swagger UI](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) and expand **GET /next_lot**. Choose **Try it out**.
 2. Use `PART004` at `LOC-WARE-001`. With `today=2026-12-10`, the 70 units expiring January 1 are eligible. Change the date to `2026-12-11`. The same lot now has exactly 21 days remaining, so the response selects 93 units expiring January 4.
-3. Open [the generated document](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json). The public demo offers eight read operations. The authenticated checkout also documents two writes. Executing them creates a real local Issue or records a completed inspection on an open humidity Issue.
+3. Open [the generated document](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json). The public demo offers nine read operations. The authenticated checkout also documents two writes. Executing them creates a real local Issue or records a completed inspection on an open humidity Issue.
 
 ## How a new class gets a docs page
 
@@ -47,3 +47,7 @@ IRIS
 The only path is now `/aisles/{bin}`, the parameter is a string and the summary says **Find an aisle**. No specification rebuild command is required.
 
 Run `python3 tests/test_autodocs.py` for the generator tests. Install `openapi-spec-validator` in the test environment to validate both security profiles. The [IRIS verification notes](../STATUS.md) record the HTTP checks.
+
+## Verify reuse outside the warehouse
+
+After local setup on a disposable instance, run `python3 tests/library_docs.py`. It compiles [Examples.Library](../tests/fixtures/Library.cls) in SC and reads the generated specification through the IRIS dictionary. The test checks the title, summary and the path `/books/{isbn}/loans/{day}` with a string ISBN and a date. The fixture adds no web application and no warehouse schema. It stays in the disposable namespace.

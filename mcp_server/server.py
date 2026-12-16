@@ -1,6 +1,8 @@
 """Thin MCP adapter for the IRIS services. Default to read-only on both transports."""
 import os
 import sys
+from typing import Annotated, Literal
+from pydantic import Field
 
 import httpx
 from mcp.server.fastmcp import FastMCP
@@ -43,6 +45,13 @@ async def do_this_first() -> dict[str, object]:
 async def supplier_on_time() -> dict[str, object]:
     """Rank suppliers by on-time percentage, worst first. Includes receipt counts."""
     return await request("supplier_on_time")
+
+
+@server.tool(annotations=read)
+async def simulate_replenishment(extra_packs: Annotated[int, Field(strict=True, ge=0, le=99999)] = 0,
+                                 basis: Literal["committed", "requested"] = "committed") -> dict[str, object]:
+    """Compare Monday readiness with extra PART001 candy cane packs. Rank inbound calls against stock alone."""
+    return await request("simulate_replenishment", extra_packs=extra_packs, basis=basis)
 
 
 @server.tool(annotations=read)

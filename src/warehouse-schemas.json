@@ -161,7 +161,11 @@
       "required": [
         "today",
         "count",
-        "oldest"
+        "oldest",
+        "fully_shipped",
+        "partial",
+        "unshipped",
+        "by_status"
       ],
       "properties": {
         "today": {
@@ -190,8 +194,30 @@
               "due": {
                 "type": "string",
                 "format": "date"
+              },
+              "status": {
+                "type": "string"
               }
             }
+          }
+        },
+        "fully_shipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unshipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_status": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }
@@ -608,6 +634,202 @@
           "pattern": "\\S",
           "maxLength": 512,
           "example": "Inspected dry storage and moved cartons to dry shelves."
+        }
+      }
+    }
+  },
+  "SimulateReplenishment": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "basis",
+        "ship_by",
+        "location",
+        "product",
+        "orders",
+        "demand",
+        "available",
+        "gap",
+        "extra_packs",
+        "remaining_gap",
+        "baseline_blocked",
+        "blocked",
+        "ready",
+        "additional_ready",
+        "calls",
+        "blocked_orders",
+        "unlocked",
+        "newly_blocked"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "committed",
+            "requested"
+          ]
+        },
+        "ship_by": {
+          "type": "string",
+          "format": "date"
+        },
+        "location": {
+          "type": "string"
+        },
+        "product": {
+          "type": "string"
+        },
+        "orders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "demand": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "available": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gap": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "extra_packs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remaining_gap": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "baseline_blocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ready": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "additional_ready": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "supplier",
+              "name",
+              "shipment",
+              "due",
+              "packs",
+              "additional_ready"
+            ],
+            "properties": {
+              "supplier": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "shipment": {
+                "type": "string"
+              },
+              "due": {
+                "type": "string",
+                "format": "date"
+              },
+              "packs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "additional_ready": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "blocked_orders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "ship_by",
+              "packs",
+              "missing"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "ship_by": {
+                "type": "string",
+                "format": "date"
+              },
+              "packs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "missing": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "unlocked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "ship_by",
+              "packs",
+              "missing"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "ship_by": {
+                "type": "string",
+                "format": "date"
+              },
+              "packs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "missing": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "newly_blocked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     }
