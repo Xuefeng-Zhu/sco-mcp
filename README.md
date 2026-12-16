@@ -24,9 +24,20 @@ SCO MCP helps Sam pick the next shippable lot, call late suppliers, and act on h
 > **Sam** When should I check dry storage?  
 > **Assistant** December 13–15. Relative humidity peaks at 89% on the 14th. SCO has an open Issue for each day.
 
-[SDK transcript](docs/mcp.txt) · [Verification report](STATUS.md)
+[Native DeepSee dashboard](#native-deepsee-dashboard-and-inspections) · [SDK transcript](docs/mcp.txt) · [Verification report](STATUS.md)
 
 ![CrunchCo warehouse dispatch with lot picker, supplier comparisons, sales and humidity](docs/dashboard.jpg)
+
+## Native DeepSee dashboard and inspections
+
+These two features are available on GitHub `main` after the 1.1.0 release. Use the [clean install](#clean-install) below. The public demo offers a [screenshot of the native viewer](src/deepsee.png) and keeps all eight live tools read-only.
+
+1. Open [Warehouse dispatch](http://localhost:52773/rush/). Select **Open the native DeepSee dashboard** at the bottom. Log in to [Rush/Dispatch](http://localhost:52773/csp/sc/_DeepSee.UserPortal.DashboardViewer.zen?DASHBOARD=Rush/Dispatch.dashboard) with the local starter account `superuser` / `SYS` if prompted.
+2. In **Warehouse checks**, review the 52.6% of inventory expiring soon, 89 late sales orders, three high-humidity days and three open alerts. The first supplier to call is North Pole Confections, with 135 late receipts out of 304.
+3. Back in Warehouse dispatch, find the December 14 alert (89%). Choose **Record inspection**, enter a note describing your inspection and select **Close issue**. This changes local SCO data. Run the fresh-snapshot tests first if you want the original three alerts.
+4. Reload DeepSee. **Open alerts** falls to two. **High humidity** stays at three because completing an inspection leaves the forecast intact. SCO stores the signed-in user, time and note on the closed Issue.
+
+The [native dashboard](src/Rush/Dispatch.cls) loads in the SC namespace when IPM compiles the package. Its [supplier table](src/Rush/SupplierKPI.cls) reads the `RushOnTime` Business KPI from the `RushDelivery` cube. [Warehouse checks](src/Rush/ShiftKPI.cls) reads `RushHumidDays` from `RushWeather` alongside stock, order and Issue counts. Local setup enables the viewer on the password-protected `/csp/sc` application. The public deployment leaves the portal settings unchanged.
 
 ## Clean install
 
@@ -59,7 +70,7 @@ SCO MCP helps Sam pick the next shippable lot, call late suppliers, and act on h
 
 [Find the next lot for PART004](https://sco-mcp.developer.iris-cloud.app/rush/api/next_lot?product=PART004&location=LOC-WARE-001) without signing in. The December 11 snapshot returns 93 units expiring January 4, 2027.
 
-To try the eight read-only tools, connect an MCP client using Streamable HTTP to `https://sco-mcp.developer.iris-cloud.app/rush/mcp`. The [OpenAPI document](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json) is generated from the installed REST routes. The local specification includes Basic authentication and issue creation. On Developer Cloud, reads work without credentials and `POST /rush/api/create_issue` returns 403. The public MCP tool list omits that operation.
+To try the eight read-only tools, connect an MCP client using Streamable HTTP to `https://sco-mcp.developer.iris-cloud.app/rush/mcp`. The [OpenAPI document](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json) is generated from the installed REST routes. The local specification includes Basic authentication, Issue creation and inspection closure. On Developer Cloud, reads work without credentials. Both `POST /rush/api/create_issue` and `POST /rush/api/close_issue` return 403 and are absent from public OpenAPI and MCP discovery.
 
 The root [`Dockerfile`](Dockerfile) builds one self-contained SCO image for [Developer Cloud](https://cloud.sandbox.developer.intersystems.com/). At build time it installs the IPM module in SC, imports the pinned organizer CSVs, builds the cubes and attaches the humidity poller. The humidity series is computed in-process (`WEATHER_URL=builtin`), so there is no weather container. Local Docker Compose setup above does not use this file.
 
@@ -123,7 +134,7 @@ Each of the eight read tools maps directly to `GET /rush/api/{name}`. The Python
 | `list_issues` | Open SCO Issues, newest first. |
 | `create_issue` **WRITE** | POST JSON such as `{"location":"LOC-WARE-001","description":"Inspect packaging"}`. Returns the new SCO uid. |
 
-Open [`/rush/api/docs`](http://localhost:52773/rush/api/docs) from **API docs** on the dashboard. Expand `GET /next_lot`, select **Try it out**, then **Execute** with the example values. Swagger UI 5.32.0 ships locally and uses the browser’s Basic login. [`/rush/api/openapi.json`](http://localhost:52773/rush/api/openapi.json) lists each MCP tool name as its operation ID. Executing the POST creates a real Issue.
+Open [`/rush/api/docs`](http://localhost:52773/rush/api/docs) from **API docs** on the dashboard. Expand `GET /next_lot`, select **Try it out**, then **Execute** with the example values. Swagger UI 5.32.0 ships locally and uses the browser’s Basic login. [`/rush/api/openapi.json`](http://localhost:52773/rush/api/openapi.json) lists each MCP tool name as its operation ID. Both local POST operations change SCO data. The dashboard submits `POST /rush/api/close_issue` with JSON fields `id` and `note` (1–512 characters). Only open humidity Issues from RushWeather can be closed. This action is available through authenticated REST and stays outside MCP, even when MCP creation is enabled.
 
 Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to customize defaults, then rerun setup. The date changes the operational cutoff, receipt filter and forecast window. Inventory balances and closed-order statuses remain the original snapshot. Historical Issues persist. The request-level date override only affects the lot lookup.
 
@@ -133,11 +144,12 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 
 ### Verify the SCO components with IPM
 
-[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. Version 1.1.0 includes the automatic documentation classes and zone history. For a working dashboard, run `./setup.sh` from a clean clone. It mounts the Python helpers, Swagger assets and CSV under `/rush/src`, imports the contest data and starts the gateway and weather service.
+[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. The published 1.1.0 package includes the automatic documentation classes and zone history. It predates the native dashboard and inspection workflow. An IPM-only install does not provision the dataset or start the web stack. For a working dashboard, run `./setup.sh` from a clean clone. It mounts the Python helpers, Swagger assets and CSV under `/rush/src`, imports the contest data and starts the gateway and weather service.
 
-For a local checkout mounted at `/rush`, setup runs `zpm "load /rush"`. To install [sco-mcp 1.1.0 from the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) on a fresh instance, run `zpm "install sco-mcp"` in SC. In the SC terminal, verify the installed module, dispatch class and documentation base class with:
+For a local checkout mounted at `/rush`, setup runs `zpm "load /rush"`. To install [sco-mcp 1.1.0 from the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) on a fresh instance, open an IRIS terminal in **SC** and run the first line below. If setup already loaded the checkout, skip the first line. The remaining commands check the installed module and both API classes.
 
 ```objectscript
+zpm "install sco-mcp"
 zpm "list"
 write ##class(%Dictionary.ClassDefinition).%ExistsId("Rush.API"),!
 write ##class(%Dictionary.ClassDefinition).%ExistsId("Rush.AutoDocs"),!
@@ -145,11 +157,16 @@ write ##class(%Dictionary.ClassDefinition).%ExistsId("Rush.AutoDocs"),!
 
 Look for `sco-mcp` version `1.1.0` and a result of `1` for both class checks. With the full stack running, open **API docs** and run `GET /next_lot` for `PART004` at `LOC-WARE-001`. On the December 11 snapshot, Sam should pick 93 units expiring January 4, 2027.
 
+### Humidity data integration
+
+The local [Interoperability service](src/Rush/Weather.cls) runs every 60 seconds in `SC.Core.BP.SCDefaultProduction`. It requests a seven-day forecast from the [external mock](weather/server.py) and commits changed readings and new SCO Issues together. It rebuilds the weather cube when the forecast changes. Developer Cloud generates the same forecast in-process to fit its single container.
+
+This implementation uses an IRIS Interoperability business service for the HTTP poll. It does **not** configure an SCO Data Integration pipeline. The service owns the state needed to deduplicate alerts by warehouse and day. A completed inspection stays closed on equal or lower readings. An increase above the threshold or a return to high risk after a normal reading can trigger a new Issue. An already open Issue suppresses duplicates.
+
 ### Inside SCO
 
 - [Import](src/Rush/Import.cls) maps external IDs to uid and uses prepared SQL in Embedded Python. The inventory uid doubles as the lot number. The product ImageUrl column contains currency codes and SalesOrder has no Type field, so these two inputs are skipped.
 - [RushDelivery](src/Rush/DeliveryCube.cls) and [RushWeather](src/Rush/WeatherCube.cls) are DeepSee cubes. [Analytics](src/Rush/Analytics.cls) registers active SCO Business KPIs `RushOnTime` and `RushHumidDays`. The service uses SCO's KPI implementation and computes one decimal from its raw and base counts. To check native output run `curl -u superuser:SYS 'http://localhost:52773/api/sc/scbi/v1/kpi/values/RushOnTime?expandDimension=supplier'`.
-- [Rush.Weather](src/Rush/Weather.cls) is a single-worker Interoperability service in `SC.Core.BP.SCDefaultProduction`. Every 60 seconds it calls the [external mock](weather/server.py), saves changed forecasts transactionally and refreshes the weather cube on change. Above the threshold it inserts an externalEvent Issue unless the same warehouse/day already has an active RushWeather Issue. Closing an alert while the risk persists allows a new one on the next poll.
 - To reload the IPM package manually after bootstrap, run `docker compose exec sco iris session IRIS -U SC`, then `zpm "load /rush"` and `do $system.Status.DisplayError(##class(Rush.Install).Run())`. The local module installs classes and the web application. The snapshot, static page, weather and gateway depend on the Compose mounts and services.
 - For startup problems check `docker compose ps`, `docker compose logs --tail 50 sco gateway weather mcp`, the SC production Event Log and `.runtime/{ipm,install,data}.log`. The first image pull can take several minutes. Use `./setup.sh` again after fixing connectivity or permissions.
 

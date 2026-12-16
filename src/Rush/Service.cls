@@ -1,6 +1,11 @@
 Class Rush.Service Extends %RegisteredObject
 {
 
+ClassMethod WritesDisabled() As %Boolean
+{
+    quit ($system.Util.GetEnviron("RUSH_READ_ONLY")=1)!($system.Util.GetEnviron("RUSH_PUBLIC")=1)
+}
+
 /// The native SCO KPI implementation reads expandDimension from the request.
 ClassMethod KPI(weather As %Boolean) As %String
 {
@@ -121,9 +126,13 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
         result.update(threshold=threshold,high_days=kpi(True),history=history,
                       forecast=[dict(location=s,day=d,humidity=h,risk=r) for s,d,h,r in forecasts])
     elif action == "list_issues":
-        issues = rows("""SELECT uid,impactedObjectId,issueCategory,description FROM SC_Data.Issue
+        issues = rows("""SELECT uid,impactedObjectId,issueCategory,description,source FROM SC_Data.Issue
                          WHERE status='open' ORDER BY ID DESC""")
-        result["issues"] = [dict(id=i,location=s,category=c,description=d) for i,s,c,d in issues]
+        local = not iris.cls("Rush.Service").WritesDisabled()
+        result["local"] = local
+        result["issues"] = [dict(id=i,location=s,category=c,description=d,
+                                 can_close=bool(local and c=="Humidity" and source=="RushWeather"))
+                            for i,s,c,d,source in issues]
     elif action == "create_issue":
         if not 1 <= len(description.strip()) <= 128 or not rows("SELECT uid FROM SC_Data.Location WHERE uid=?",location):
             return json.dumps({"error":"Known location and 1-128 character description required"})

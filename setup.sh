@@ -47,8 +47,13 @@ do ##class(Security.Users).UnExpireUserPasswords("*")
 if '##class(%RoutineMgr).UserType("test.ZPM") do $system.OBJ.Load("/tmp/zpm.xml","ck")
 halt
 IRIS
+# Enable DeepSee only for the local password-protected SC application.
 session %SYS <<'IRIS' | tee .runtime/install.log
 zpm "enable -map -ns SC"
+set sc=##class(Security.Applications).Get("/csp/sc",.app) if 'sc do $system.Status.DisplayError(sc) halt
+if app("AutheEnabled")'=32 write "Expected password authentication for /csp/sc" halt
+set opt("DeepSeeEnabled")=1
+set sc=##class(Security.Applications).Modify("/csp/sc",.opt) if 'sc do $system.Status.DisplayError(sc) halt
 zn "SC"
 zpm "load /rush"
 halt

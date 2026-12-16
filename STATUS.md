@@ -1,5 +1,27 @@
 # Verification report
 
+## December 16, 2026 · Native dashboard and inspections
+
+The checks below cover the GitHub checkout after release 1.1.0. On a native x86-64 Sandcovery machine with four vCPUs and 8 GiB RAM, start from an empty data directory with SCO Community 2026.1-1.7.3. Use a disposable snapshot because the last command records a real inspection.
+
+```sh
+./setup.sh
+python3 -m unittest discover tests
+docker compose exec -T mcp python check.py
+docker compose exec -T mcp python check.py --stdio
+python3 tests/browser.py
+python3 tests/inspection.py --close-demo-issue
+```
+
+Install `openapi-spec-validator` for schema checks and Playwright with Chromium for the browser checks. Both browser scripts expect the default local snapshot. The desktop smoke test also checks a 375-pixel viewport.
+
+- All 19 unit and integration checks passed with no skips, including CSV comparisons and OpenAPI validation. Both MCP transports returned the eight read tools.
+- The [native viewer](src/deepsee.png) displayed 52.6% expiring stock, 89 late orders and 169 of 304 on-time receipts for North Pole Confections. Closing the December 14 Issue left two open inspections and three humid days.
+- The inspection test exercised cancel, missing login, invalid bodies, a blank or oversized note, an unknown ID and a repeated close. A separate check rejected an unrelated Operations Issue. The saved SCO row contained the signed-in user, note and closing timestamp.
+- An unchanged forecast left the Issue closed. On an isolated test snapshot, setting the previous December 14 reading to 85% and polling twice at 89% produced exactly one replacement alert.
+
+The separate Developer Cloud image passed `Init()` and `VerifyBuild()`. At a 375-pixel viewport the read-only dashboard showed three alerts, a link to the [native snapshot](src/deepsee.png) and no write controls. Both POST operations returned 403.
+
 ## December 16, 2026 · Automatic docs and warehouse history
 
 ### Results for [14824a0](https://github.com/Xuefeng-Zhu/sco-mcp/commit/14824a0)

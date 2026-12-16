@@ -47,6 +47,9 @@ ClassMethod Poll(today As %String, threshold As %Integer) [ Language = python ]
     iris.tstart()
     try:
         current = sorted(tuple(row) for row in iris.sql.exec("SELECT Warehouse,ForecastDay,Humidity,Risk FROM Rush.Forecast"))
+        # A completed inspection covers one continuous high-risk forecast.
+        # Re-arm after a normal reading or an increase in humidity.
+        previous = {(site,day):rh for site,day,rh,risk in current if risk == "High"}
         if sorted(days) != current:
             if current: iris.sql.exec("DELETE FROM Rush.Forecast")
             for row in days:
@@ -56,8 +59,9 @@ ClassMethod Poll(today As %String, threshold As %Integer) [ Language = python ]
             if risk != "High":
                 continue
             key = site+"/"+day
+            covered = int(previous.get((site,day), -1) >= rh)
             existing = iris.sql.exec("""SELECT COUNT(*) FROM SC_Data.Issue WHERE triggerObjectId=?
-                           AND source='RushWeather' AND status<>'closed'""",key)
+                           AND source='RushWeather' AND (status<>'closed' OR ?=1)""",key,covered)
             if next(iter(existing))[0] == 0:
                 iris.sql.exec("""INSERT INTO SC_Data.Issue (uid,description,impactedObjectType,impactedObjectId,
                     issueCategory,status,severity,urgency,source,triggerType,triggerObjectId)

@@ -11,10 +11,10 @@ with sync_playwright() as p:
     assert page.locator("#alerts p").count() == 3
     assert page.locator("#revenue .line").count() == 8
     assert "2027-01-04" in page.locator("output").inner_text()
-    page.screenshot(path="dashboard.jpg",full_page=True,quality=85)
+    page.screenshot(path="dashboard.jpg",type="jpeg",full_page=True,quality=85)
     page.set_viewport_size({"width":375,"height":812})
     page.fill("input","NONE")
-    page.click("button")
+    page.click("form button")
     page.get_by_text("No eligible lot for NONE").wait_for(timeout=4000)
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     browser.close()

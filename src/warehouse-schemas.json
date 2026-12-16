@@ -379,9 +379,16 @@
               },
               "description": {
                 "type": "string"
+              },
+              "can_close": {
+                "type": "boolean"
               }
             }
           }
+        },
+        "local": {
+          "type": "boolean",
+          "description": "Authenticated local dispatch features enabled"
         }
       }
     }
@@ -428,6 +435,53 @@
           "description": "1\u2013128 characters after trimming",
           "example": "Inspect packaging",
           "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "CloseIssue": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "id",
+        "status"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "closed"
+          ]
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "id",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "Open RushWeather Issue ID from list_issues"
+        },
+        "note": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 512,
+          "example": "Inspected dry storage and moved cartons to dry shelves."
         }
       }
     }

@@ -47,7 +47,7 @@ ClassMethod Specification(dispatch As %String, prefix As %String, server As %Str
     generate = runpy.run_path(str(root / "autodocs.py"))["generate"]
     spec = generate(routes, methods, title=title or dispatch, server=server, prefix=prefix,
                     schemas=json.loads((root / schemas).read_text()) if schemas else {},
-                    public=os.getenv("RUSH_PUBLIC") == "1", readonly=os.getenv("RUSH_READ_ONLY") == "1")
+                    public=os.getenv("RUSH_PUBLIC") == "1", readonly=os.getenv("RUSH_PUBLIC") == "1" or os.getenv("RUSH_READ_ONLY") == "1")
     return json.dumps(spec, separators=(",", ":"))
 }
 
