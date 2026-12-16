@@ -14,8 +14,10 @@ ClassMethod Handle(body As %String) As %String [ Language = python ]
     tools = [
         ("do_this_first", "List up to three warehouse actions in priority order for the snapshot.", empty),
         ("supplier_on_time", "Rank suppliers by on-time percentage, worst first. Includes receipt counts.", empty),
-        ("simulate_replenishment", "Compare Monday order readiness with extra PART001 candy cane packs. Rank independent inbound calls against stock alone.",
+        ("simulate_replenishment", "Compare Monday order readiness with extra PART001 candy cane packs. Compare three strategies, quarantine an eligible PART004 lot by ID, and check four days of shortages.",
          {**empty, "properties": {"extra_packs":{"type":"integer","minimum":0,"maximum":99999,"default":0},
+                                  "strategy":{"type":"string","enum":["priority","same_day","most_orders"],"default":"priority","description":"Ship date and ID, or protect stock-only orders and favor smaller candy needs per day or maximize across days."},
+                                  "hold_lot":{"type":"string","default":"","description":"A PART004 ID from eligible_lots, or empty for no hold."},
                                   "basis":{"type":"string","enum":["committed","requested"],"default":"committed"}}}),
         ("next_lot", "Pick the earliest stocked lot with over 21 days left. Optional ISO date override.",
          {"type": "object", "required": ["product"], "additionalProperties": False, "properties": {
@@ -80,13 +82,15 @@ ClassMethod Handle(body As %String) As %String [ Language = python ]
         live = args.get("live", False)
         if name == "humidity_risk" and type(live) is not bool:
             return reply(rid, error={"code": -32602, "message": "live must be a boolean"})
-        basis, packs = "committed", 0
+        basis, packs, strategy, hold = "committed", 0, "priority", ""
         if name == "simulate_replenishment":
             basis, packs = args.get("basis", basis), args.get("extra_packs", 0)
-            if (set(args)-{"extra_packs","basis"} or basis not in ("committed","requested")
+            strategy, hold = args.get("strategy", strategy), args.get("hold_lot", "")
+            if (strategy not in ("priority","same_day","most_orders") or not isinstance(hold,str)
+                    or set(args)-{"extra_packs","basis","strategy","hold_lot"} or basis not in ("committed","requested")
                     or type(packs) is not int or not 0 <= packs <= 99999):
-                return reply(rid, error={"code": -32602, "message": "Use committed or requested and 0 to 99999 whole extra_packs"})
-        out = iris.cls("Rush.Service").Query(name, today, limit, args.get("product") or "", args.get("location") or "", "", int(name == "humidity_risk" and live), basis, str(packs))
+                return reply(rid, error={"code": -32602, "message": "Invalid replenishment inputs. Check the tool schema."})
+        out = iris.cls("Rush.Service").Query(name, today, limit, args.get("product") or "", args.get("location") or "", "", int(name == "humidity_risk" and live), basis, str(packs), strategy, hold)
         data = json.loads(out)
         return reply(rid, {"content": [{"type": "text", "text": out}],
                            "structuredContent": data, "isError": "error" in data})

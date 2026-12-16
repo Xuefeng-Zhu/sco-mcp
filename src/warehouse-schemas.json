@@ -660,7 +660,17 @@
         "calls",
         "blocked_orders",
         "unlocked",
-        "newly_blocked"
+        "newly_blocked",
+        "strategy",
+        "hold_lot",
+        "eligible_lots",
+        "comparison",
+        "ready_without_hold",
+        "lost_to_hold",
+        "gained_after_hold",
+        "gingerbread_available",
+        "outlook",
+        "delay_impact"
       ],
       "properties": {
         "today": {
@@ -734,7 +744,11 @@
               "shipment",
               "due",
               "packs",
-              "additional_ready"
+              "additional_ready",
+              "distance_km",
+              "last_position",
+              "on_time_pct",
+              "overdue_days"
             ],
             "properties": {
               "supplier": {
@@ -757,6 +771,21 @@
               "additional_ready": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "distance_km": {
+                "type": "number",
+                "nullable": true
+              },
+              "last_position": {
+                "type": "string",
+                "nullable": true
+              },
+              "on_time_pct": {
+                "type": "number",
+                "nullable": true
+              },
+              "overdue_days": {
+                "type": "integer"
               }
             }
           }
@@ -829,6 +858,155 @@
           "type": "array",
           "items": {
             "type": "string"
+          }
+        },
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "priority",
+            "same_day",
+            "most_orders"
+          ]
+        },
+        "hold_lot": {
+          "type": "string"
+        },
+        "eligible_lots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "packs",
+              "expiry"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "packs": {
+                "type": "integer"
+              },
+              "expiry": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "comparison": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "strategy",
+              "ready",
+              "gained",
+              "displaced"
+            ],
+            "properties": {
+              "strategy": {
+                "type": "string",
+                "enum": [
+                  "priority",
+                  "same_day",
+                  "most_orders"
+                ]
+              },
+              "ready": {
+                "type": "integer"
+              },
+              "gained": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "displaced": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "ready_without_hold": {
+          "type": "integer"
+        },
+        "lost_to_hold": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gained_after_hold": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gingerbread_available": {
+          "type": "integer"
+        },
+        "outlook": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "day",
+              "orders",
+              "stock_only",
+              "shortages"
+            ],
+            "properties": {
+              "day": {
+                "type": "string",
+                "format": "date"
+              },
+              "orders": {
+                "type": "integer"
+              },
+              "stock_only": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
+              "shortages": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "delay_impact": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "days",
+              "through",
+              "orders_at_risk",
+              "order_days"
+            ],
+            "properties": {
+              "days": {
+                "type": "integer"
+              },
+              "through": {
+                "type": "string",
+                "format": "date"
+              },
+              "orders_at_risk": {
+                "type": "integer"
+              },
+              "order_days": {
+                "type": "integer"
+              }
+            }
           }
         }
       }

@@ -37,7 +37,16 @@ for basis,extra,count in [("committed",20,13),("committed",50,0),("requested",50
     trial=read(f"api/simulate_replenishment?basis={basis}&extra_packs={extra}")
     assert trial["blocked"]==count and trial["calls"][0]["name"]=="Cocoa Ridge Chocolatiers"
     assert trial==rpc("tools/call", name="simulate_replenishment",arguments=dict(basis=basis,extra_packs=extra))["result"]["structuredContent"]
-for bad in ({"basis":"unknown"},{"extra_packs":-1},{"extra_packs":True},{"extra_packs":1.25},{"unexpected":0}):
+for strategy,expected in zip(["priority","same_day","most_orders"],[119,121,122]):
+    trial=read("api/simulate_replenishment?extra_packs=6&strategy="+strategy)
+    assert trial["ready"]==expected
+    assert trial==rpc("tools/call",name="simulate_replenishment",arguments=dict(strategy=strategy,extra_packs=6))["result"]["structuredContent"]
+lot=trial["eligible_lots"][0]["id"]
+held=read("api/simulate_replenishment?extra_packs=50&hold_lot="+lot)
+assert held["ready"]==133 and held["ready_without_hold"]==140
+assert held==rpc("tools/call",name="simulate_replenishment",arguments=dict(extra_packs=50,hold_lot=lot))["result"]["structuredContent"]
+assert rpc("tools/call",name="simulate_replenishment",arguments={"hold_lot":"missing"})["result"]["isError"]
+for bad in ({"strategy":"bad"},{"hold_lot":False},{"basis":"unknown"},{"extra_packs":-1},{"extra_packs":True},{"extra_packs":1.25},{"unexpected":0}):
     assert rpc("tools/call",name="simulate_replenishment",arguments=bad)["error"]["code"]==-32602
 for name in ("create_issue","close_issue"):
     try:
