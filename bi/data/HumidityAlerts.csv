@@ -1,0 +1,8 @@
+Warehouse,WarehouseName,ForecastDay,Humidity,Risk,Threshold,AboveThreshold,OpenIssueId
+LOC-WARE-001,CrunchCo Distribution Center,2026-12-11,62,Normal,75,0,
+LOC-WARE-001,CrunchCo Distribution Center,2026-12-12,75,Normal,75,0,
+LOC-WARE-001,CrunchCo Distribution Center,2026-12-13,81,High,75,1,04b6a366-2c3c-4091-8f6f-0e062213a390
+LOC-WARE-001,CrunchCo Distribution Center,2026-12-14,89,High,75,1,e67aad46-1e62-42bb-a41a-e31beb4fd131
+LOC-WARE-001,CrunchCo Distribution Center,2026-12-15,78,High,75,1,8aac3af4-76d6-4cac-bbc0-f99375e58d6f
+LOC-WARE-001,CrunchCo Distribution Center,2026-12-16,68,Normal,75,0,
+LOC-WARE-001,CrunchCo Distribution Center,2026-12-17,60,Normal,75,0,

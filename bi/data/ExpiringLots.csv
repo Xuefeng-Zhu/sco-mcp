@@ -1,0 +1,120 @@
+LotId,ProductId,ProductName,Category,SiteId,SiteName,Expiry,DaysToExpiry,Quantity,Unit,Status,ShipOK,SnapshotDate
+179458b8-4e8d-4c9a-9d5d-e45fe68c8012,PART001,Candy Canes (12 ct),Candy,LOC-WARE-001,CrunchCo Distribution Center,2028-01-14 14:42:00,399,10,Each,Ship OK,1,2026-12-11
+fcfaf48c-bf46-4329-b07e-d81b3103e5c4,PART001,Candy Canes (12 ct),Candy,LOC-WARE-001,CrunchCo Distribution Center,2028-02-10 17:56:00,426,10,Each,Ship OK,1,2026-12-11
+f87343b0-d275-4770-9254-e51b2d37b67b,PART001,Candy Canes (12 ct),Candy,LOC-WARE-001,CrunchCo Distribution Center,2028-04-13 13:05:00,489,10,Each,Ship OK,1,2026-12-11
+6a92ae54-33e3-4b81-ba6e-a369ce53ad45,PART001,Candy Canes (12 ct),Candy,LOC-WARE-001,CrunchCo Distribution Center,2028-05-14 18:46:00,520,10,Each,Ship OK,1,2026-12-11
+2eaa29e3-3bac-496d-8618-6c12fa142a63,PART001,Candy Canes (12 ct),Candy,LOC-WARE-001,CrunchCo Distribution Center,2028-10-07 11:52:00,666,10,Each,Ship OK,1,2026-12-11
+3a3ffe64-bb8d-4073-a27e-b5260a7df5ce,PART001,Candy Canes (12 ct),Candy,LOC-WARE-001,CrunchCo Distribution Center,2028-11-06 13:16:00,696,10,Each,Ship OK,1,2026-12-11
+94ea57b8-c0b9-432c-bfbf-e45e708efe9a,PART001,Candy Canes (12 ct),Candy,LOC-WARE-001,CrunchCo Distribution Center,2028-12-05 11:13:00,725,10,Each,Ship OK,1,2026-12-11
+b271d9a8-01cf-4d66-9bd3-0adbbcc15ae0,PART002,Peppermint Bark (8 oz),Candy,LOC-WARE-001,CrunchCo Distribution Center,2026-12-15 08:54:00,4,2239,Each,Review (expires within 21 days),0,2026-12-11
+aa0ef143-55cf-4cc0-9ff9-34636c87420a,PART002,Peppermint Bark (8 oz),Candy,LOC-WARE-001,CrunchCo Distribution Center,2026-12-17 14:22:00,6,480.0,Each,Review (expires within 21 days),0,2026-12-11
+6af9dd79-b896-4e12-8301-c935b6b131c2,PART002,Peppermint Bark (8 oz),Candy,LOC-WARE-001,CrunchCo Distribution Center,2026-12-30 11:44:00,19,1170.0,Each,Review (expires within 21 days),0,2026-12-11
+1c9129bd-4003-4e36-a232-46e49e7400e1,PART002,Peppermint Bark (8 oz),Candy,LOC-WARE-001,CrunchCo Distribution Center,2027-01-02 16:48:00,22,1560.0,Each,Ship OK,1,2026-12-11
+a19888ce-e9a9-4f0a-8783-a5829e81bd03,PART002,Peppermint Bark (8 oz),Candy,LOC-WARE-001,CrunchCo Distribution Center,2027-01-09 13:24:00,29,880.0,Each,Ship OK,1,2026-12-11
+bc683e3b-468c-4cfb-856b-35bcf96d5adb,PART002,Peppermint Bark (8 oz),Candy,LOC-WARE-001,CrunchCo Distribution Center,2027-01-27 09:56:00,47,1530.0,Each,Ship OK,1,2026-12-11
+d9abe5f0-6cc5-4c2d-afac-3991f6893ea7,PART003,Butter Sugar Cookies (12 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-14 11:53:00,3,1690.0,Each,Review (expires within 21 days),0,2026-12-11
+b4c03ccd-0a2f-438b-a705-6af6affe96d9,PART003,Butter Sugar Cookies (12 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-16 17:11:00,5,3570.0,Each,Review (expires within 21 days),0,2026-12-11
+6e74476b-571d-4c1e-80ab-bf16ab94242b,PART003,Butter Sugar Cookies (12 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-19 15:05:00,8,3910.0,Each,Review (expires within 21 days),0,2026-12-11
+617fcb27-461d-4501-8e32-82b72ba26f21,PART003,Butter Sugar Cookies (12 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-24 15:30:00,13,6164,Each,Review (expires within 21 days),0,2026-12-11
+d61bd1d9-3f64-48e8-8843-749a94ad4cf9,PART003,Butter Sugar Cookies (12 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-27 07:49:00,16,3560.0,Each,Review (expires within 21 days),0,2026-12-11
+111f92ef-a269-4ef6-8e60-475015b0d418,PART003,Butter Sugar Cookies (12 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-11 14:26:00,31,2960.0,Each,Ship OK,1,2026-12-11
+600db225-9dc2-4254-9517-b240f2a11b5e,PART003,Butter Sugar Cookies (12 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-18 09:05:00,38,2960.0,Each,Ship OK,1,2026-12-11
+a4e1dd1d-1ca0-4ee4-a5bd-e6121d9bb6ed,PART003,Butter Sugar Cookies (12 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-19 14:05:00,39,3480.0,Each,Ship OK,1,2026-12-11
+dfed08d5-0030-47df-8786-98d6baad9e6b,PART004,Gingerbread Cookies (10 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-11-30 13:01:00,-11,320,Each,Expired,0,2026-12-11
+79a7fc07-8c2b-4077-966e-62aa595adb0b,PART004,Gingerbread Cookies (10 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-15 12:27:00,4,30.0,Each,Review (expires within 21 days),0,2026-12-11
+aaa39af4-e716-4e5a-a25f-afe48f412ea7,PART004,Gingerbread Cookies (10 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-20 11:49:00,9,30.0,Each,Review (expires within 21 days),0,2026-12-11
+efcbef4a-6fc6-46fc-babc-2ad17dda4c44,PART004,Gingerbread Cookies (10 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-24 06:56:00,13,30.0,Each,Review (expires within 21 days),0,2026-12-11
+d205327a-20e4-4eb7-a7a7-1fb601614e7a,PART004,Gingerbread Cookies (10 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-01 11:05:00,21,70.0,Each,Review (expires within 21 days),0,2026-12-11
+7c6c1fec-05e8-4c04-864c-c1be8d6d942e,PART004,Gingerbread Cookies (10 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-04 16:46:00,24,93,Each,Ship OK,1,2026-12-11
+258f96f8-0007-4008-9ec4-00623a2778ea,PART004,Gingerbread Cookies (10 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-14 13:52:00,34,50.0,Each,Ship OK,1,2026-12-11
+2ab86b85-ed69-4148-91e5-8062711331f0,PART004,Gingerbread Cookies (10 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-24 13:49:00,44,60.0,Each,Ship OK,1,2026-12-11
+dc6f93ce-da61-45e7-badb-731c83143546,PART004,Gingerbread Cookies (10 ct),Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-27 09:15:00,47,30.0,Each,Ship OK,1,2026-12-11
+12f442c5-fa84-4a33-afa6-1f2d7e4aca76,PART005,Gingerbread House Kit,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-20 14:51:00,9,170.0,Each,Review (expires within 21 days),0,2026-12-11
+ac487060-81b5-4e2c-813f-4ff3fc3dac7c,PART005,Gingerbread House Kit,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-24 10:00:00,13,110.0,Each,Review (expires within 21 days),0,2026-12-11
+e69bcf01-c321-4b5d-89d9-87aad3b5dbab,PART005,Gingerbread House Kit,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-25 09:05:00,14,300.0,Each,Review (expires within 21 days),0,2026-12-11
+219f15f8-b9b4-454e-a415-a8ce41812326,PART005,Gingerbread House Kit,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-30 06:30:00,19,536,Each,Review (expires within 21 days),0,2026-12-11
+efc9a110-86dc-4a39-a477-10e2a92ae18d,PART005,Gingerbread House Kit,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-09 08:13:00,29,210.0,Each,Ship OK,1,2026-12-11
+93153720-9700-462c-8bd0-d8e32ab2fa6d,PART005,Gingerbread House Kit,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-16 17:30:00,36,110.0,Each,Ship OK,1,2026-12-11
+ec1b0434-48d0-49ec-a7f1-b19f85d17bc1,PART005,Gingerbread House Kit,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-19 12:59:00,39,160.0,Each,Ship OK,1,2026-12-11
+372c1c4a-8e8c-4073-8847-c591e4355023,PART006,Shortbread Tin,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-19 14:02:00,8,780.0,Each,Review (expires within 21 days),0,2026-12-11
+91befc82-0db9-4f84-9598-06d004377434,PART006,Shortbread Tin,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-24 10:38:00,13,920.0,Each,Review (expires within 21 days),0,2026-12-11
+6f26d1d3-4d7d-4430-ba80-458ca83ffc97,PART006,Shortbread Tin,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2026-12-30 11:31:00,19,1149,Each,Review (expires within 21 days),0,2026-12-11
+ff7cdb7c-2da2-42eb-978b-c5a4f0ccee74,PART006,Shortbread Tin,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-10 12:46:00,30,250.0,Each,Ship OK,1,2026-12-11
+4a296906-5ded-4741-a11e-22ee9936ac39,PART006,Shortbread Tin,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-10 12:48:00,30,790.0,Each,Ship OK,1,2026-12-11
+37cc8de1-a77f-4486-a07b-b07cfdb335d2,PART006,Shortbread Tin,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-11 13:32:00,31,670.0,Each,Ship OK,1,2026-12-11
+b57dad7c-1689-450e-a301-20c5d1148ef6,PART006,Shortbread Tin,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-14 14:57:00,34,480.0,Each,Ship OK,1,2026-12-11
+57d05cfa-dbde-4d08-aaf6-8fb4a60af4c7,PART006,Shortbread Tin,Cookies,LOC-WARE-001,CrunchCo Distribution Center,2027-01-28 13:03:00,48,480.0,Each,Ship OK,1,2026-12-11
+66e22b76-1e59-46c1-be83-8b60328491aa,PART007,Milk Chocolate Truffles (12 ct),Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2026-11-24 14:57:00,-17,340,Each,Expired,0,2026-12-11
+9612fc25-401d-498f-b75f-c62dbed51d5f,PART007,Milk Chocolate Truffles (12 ct),Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2026-12-21 10:12:00,10,1260.0,Each,Review (expires within 21 days),0,2026-12-11
+7f939b4c-7e62-456d-ab81-94b1ffde2dbd,PART007,Milk Chocolate Truffles (12 ct),Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2026-12-25 13:02:00,14,1620.0,Each,Review (expires within 21 days),0,2026-12-11
+9127f772-062b-4f2c-a565-ae0f5d76edcf,PART007,Milk Chocolate Truffles (12 ct),Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2027-01-01 13:11:00,21,2900.0,Each,Review (expires within 21 days),0,2026-12-11
+0ffff886-2f11-440c-838c-7936e1f4c0b0,PART007,Milk Chocolate Truffles (12 ct),Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2027-01-11 11:01:00,31,1880.0,Each,Ship OK,1,2026-12-11
+7ff8bf30-79e8-4384-80a2-1ae512ccfe5b,PART007,Milk Chocolate Truffles (12 ct),Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2027-01-19 07:58:00,39,2090.0,Each,Ship OK,1,2026-12-11
+7af6f84a-a0a6-4c25-8b20-e31348facf31,PART007,Milk Chocolate Truffles (12 ct),Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2027-01-24 08:46:00,44,4608,Each,Ship OK,1,2026-12-11
+0ddf999a-6f2f-4101-8ae9-e4890186a216,PART007,Milk Chocolate Truffles (12 ct),Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2027-01-27 12:29:00,47,2990.0,Each,Ship OK,1,2026-12-11
+58cc1392-b482-4d1d-bb7c-0c4394c3bc79,PART008,Dark Chocolate Santas,Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2026-12-09 06:03:00,-2,350,Each,Expired,0,2026-12-11
+9047ff54-6e7c-4f99-be67-ebf81e765573,PART008,Dark Chocolate Santas,Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2026-12-20 06:19:00,9,40.0,Each,Review (expires within 21 days),0,2026-12-11
+78539c80-7427-4b78-890f-603a3026f17e,PART008,Dark Chocolate Santas,Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2026-12-21 10:40:00,10,100.0,Each,Review (expires within 21 days),0,2026-12-11
+11d03c9b-6b43-4bb8-a9fb-47d44b40880c,PART008,Dark Chocolate Santas,Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2026-12-24 13:53:00,13,100.0,Each,Review (expires within 21 days),0,2026-12-11
+992db0b1-e51d-49d3-8538-01541d1e12ad,PART008,Dark Chocolate Santas,Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2027-01-11 09:28:00,31,60.0,Each,Ship OK,1,2026-12-11
+c89ee14d-4507-47fd-809b-7253c7714273,PART008,Dark Chocolate Santas,Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2027-01-14 07:28:00,34,60.0,Each,Ship OK,1,2026-12-11
+df50ef52-95c6-4b01-bcd0-c7b986a7708b,PART008,Dark Chocolate Santas,Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2027-01-23 14:27:00,43,130,Each,Ship OK,1,2026-12-11
+bf128dea-1cfb-48a7-8823-7ca1196bc432,PART008,Dark Chocolate Santas,Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2027-01-25 06:13:00,45,60.0,Each,Ship OK,1,2026-12-11
+88623fa1-d8ac-4f94-815c-a2b7a48d5b2b,PART008,Dark Chocolate Santas,Chocolate,LOC-WARE-001,CrunchCo Distribution Center,2027-01-29 15:42:00,49,70.0,Each,Ship OK,1,2026-12-11
+4bea335e-fbc7-4961-906f-ada1b31ca591,PART009,Hot Cocoa Mix (6 pk),Beverage,LOC-WARE-001,CrunchCo Distribution Center,2026-12-14 15:40:00,3,710.0,Each,Review (expires within 21 days),0,2026-12-11
+5cc8336b-c63e-4ee7-a835-402494662d5b,PART009,Hot Cocoa Mix (6 pk),Beverage,LOC-WARE-001,CrunchCo Distribution Center,2026-12-15 10:12:00,4,730.0,Each,Review (expires within 21 days),0,2026-12-11
+ac8dd60e-20c5-4f16-ab88-2d065a8e9d97,PART009,Hot Cocoa Mix (6 pk),Beverage,LOC-WARE-001,CrunchCo Distribution Center,2026-12-23 08:51:00,12,1170.0,Each,Review (expires within 21 days),0,2026-12-11
+c9931443-42d0-4ca0-8f71-3559bae06872,PART009,Hot Cocoa Mix (6 pk),Beverage,LOC-WARE-001,CrunchCo Distribution Center,2026-12-28 08:30:00,17,480.0,Each,Review (expires within 21 days),0,2026-12-11
+091494d5-886c-4bf4-8871-bca5096200f8,PART009,Hot Cocoa Mix (6 pk),Beverage,LOC-WARE-001,CrunchCo Distribution Center,2026-12-29 07:55:00,18,670.0,Each,Review (expires within 21 days),0,2026-12-11
+51ca52a8-a489-4d56-87fe-01083852c8cb,PART009,Hot Cocoa Mix (6 pk),Beverage,LOC-WARE-001,CrunchCo Distribution Center,2027-01-24 11:05:00,44,300.0,Each,Ship OK,1,2026-12-11
+067e61ca-d306-465a-ba18-d45c2327c17a,PART009,Hot Cocoa Mix (6 pk),Beverage,LOC-WARE-001,CrunchCo Distribution Center,2027-01-26 14:40:00,46,1462,Each,Ship OK,1,2026-12-11
+a57fa712-6efe-44ee-8478-ef4e90124053,PART010,Roasted Cinnamon Almonds (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-12 12:47:00,1,410.0,Each,Review (expires within 21 days),0,2026-12-11
+03e8cb54-41fb-44b2-ab0d-889da81de0ee,PART010,Roasted Cinnamon Almonds (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-20 06:34:00,9,920.0,Each,Review (expires within 21 days),0,2026-12-11
+798109d2-c945-4a27-8eea-3447bd83a53c,PART010,Roasted Cinnamon Almonds (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-21 11:56:00,10,1370.0,Each,Review (expires within 21 days),0,2026-12-11
+6742eed0-28ce-41d8-9e13-4f691b079fe2,PART010,Roasted Cinnamon Almonds (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-03 11:24:00,23,1804,Each,Ship OK,1,2026-12-11
+b8f4f7f6-3bf0-4184-8025-ed74ba0b106d,PART010,Roasted Cinnamon Almonds (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-21 07:44:00,41,380.0,Each,Ship OK,1,2026-12-11
+9a8d0e06-ea11-4ead-82c8-16b63c7befb0,PART010,Roasted Cinnamon Almonds (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-24 06:35:00,44,750.0,Each,Ship OK,1,2026-12-11
+04eed56e-0e33-4aa9-bd47-4cc52f112c60,PART011,Honey Roasted Cashews (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-14 12:06:00,3,240.0,Each,Review (expires within 21 days),0,2026-12-11
+f513cf3c-7caf-49ca-8d4e-e3014ebcacee,PART011,Honey Roasted Cashews (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-18 18:35:00,7,500.0,Each,Review (expires within 21 days),0,2026-12-11
+9a647667-7e04-4418-9eb0-6eacf0be926c,PART011,Honey Roasted Cashews (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-19 07:23:00,8,250.0,Each,Review (expires within 21 days),0,2026-12-11
+ac782548-74a1-4cab-b3b1-65c394432361,PART011,Honey Roasted Cashews (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-20 14:00:00,9,669,Each,Review (expires within 21 days),0,2026-12-11
+d087019c-c6c4-44d6-816a-ec3ab223000a,PART011,Honey Roasted Cashews (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-01 08:47:00,21,410.0,Each,Review (expires within 21 days),0,2026-12-11
+d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab,PART011,Honey Roasted Cashews (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-06 09:51:00,26,190.0,Each,Ship OK,1,2026-12-11
+0a483934-961c-4dfd-8c10-97dde6741349,PART011,Honey Roasted Cashews (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-11 09:31:00,31,510.0,Each,Ship OK,1,2026-12-11
+72d267dd-ac27-45aa-816b-e8d34cc4c56d,PART011,Honey Roasted Cashews (8 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-18 14:17:00,38,160.0,Each,Ship OK,1,2026-12-11
+5f3a8f3d-4b61-4061-89aa-14f6debeba6b,PART012,Mixed Holiday Nuts (16 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-17 18:20:00,6,1080.0,Each,Review (expires within 21 days),0,2026-12-11
+071a5339-acf0-4a8d-a46a-041678684f96,PART012,Mixed Holiday Nuts (16 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-18 08:54:00,7,690.0,Each,Review (expires within 21 days),0,2026-12-11
+9f11feae-5fa5-4333-9b6c-d062d507f7c7,PART012,Mixed Holiday Nuts (16 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-19 18:23:00,8,1060.0,Each,Review (expires within 21 days),0,2026-12-11
+cd93a7ec-1e7f-43c8-846a-72e93c37582c,PART012,Mixed Holiday Nuts (16 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2026-12-23 18:48:00,12,1020.0,Each,Review (expires within 21 days),0,2026-12-11
+8cd72e81-7c4b-453c-bb15-e2a4f21740c0,PART012,Mixed Holiday Nuts (16 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-05 09:44:00,25,810.0,Each,Ship OK,1,2026-12-11
+f9c2647e-7dd2-4bc8-ae9c-7763279c9b44,PART012,Mixed Holiday Nuts (16 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-09 12:26:00,29,1677,Each,Ship OK,1,2026-12-11
+9356536a-d62d-47bd-9bf6-b6476fd9bcac,PART012,Mixed Holiday Nuts (16 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-17 06:27:00,37,1030.0,Each,Ship OK,1,2026-12-11
+9fbbcba4-2ba3-40ff-a7be-4355da2d4a50,PART012,Mixed Holiday Nuts (16 oz),Nuts,LOC-WARE-001,CrunchCo Distribution Center,2027-01-23 12:17:00,43,430.0,Each,Ship OK,1,2026-12-11
+43f3edb1-4122-441e-9223-88f96cc8233c,PART013,Caramel Popcorn Tin,Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-02 08:58:00,-9,1725,Each,Expired,0,2026-12-11
+e4194691-d29f-4462-af47-aee8c0bc1c63,PART013,Caramel Popcorn Tin,Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-02 10:35:00,-9,90,Each,Expired,0,2026-12-11
+0f9327e6-0253-4692-9dc5-ce1d6618a2ff,PART013,Caramel Popcorn Tin,Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-15 12:10:00,4,610.0,Each,Review (expires within 21 days),0,2026-12-11
+e5846d51-0537-4111-a501-0ff8ccb43a35,PART013,Caramel Popcorn Tin,Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-20 14:32:00,9,1110.0,Each,Review (expires within 21 days),0,2026-12-11
+aacda98c-5e01-4441-8ce5-82e35a56b328,PART013,Caramel Popcorn Tin,Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-20 15:52:00,9,700.0,Each,Review (expires within 21 days),0,2026-12-11
+6d9a80a5-f2c8-484d-b9bd-c040b7e480ee,PART013,Caramel Popcorn Tin,Snacks,LOC-WARE-001,CrunchCo Distribution Center,2027-01-11 13:30:00,31,360.0,Each,Ship OK,1,2026-12-11
+d93c3465-5bb2-471f-bbc1-dfc6572aca88,PART013,Caramel Popcorn Tin,Snacks,LOC-WARE-001,CrunchCo Distribution Center,2027-01-12 15:57:00,32,910.0,Each,Ship OK,1,2026-12-11
+b7a94005-91ed-4009-9f73-09f2e2ec8f8c,PART013,Caramel Popcorn Tin,Snacks,LOC-WARE-001,CrunchCo Distribution Center,2027-01-29 09:14:00,49,770.0,Each,Ship OK,1,2026-12-11
+eddf1318-de95-4631-a79d-f3bf867212cc,PART014,Cranberry Granola Bars (6 ct),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-09 08:20:00,-2,270,Each,Expired,0,2026-12-11
+553bfb64-4eef-457f-b389-9452a6f42a8e,PART014,Cranberry Granola Bars (6 ct),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-12 13:44:00,1,2190.0,Each,Review (expires within 21 days),0,2026-12-11
+e551ded5-971f-4a5c-be07-88eefe988740,PART014,Cranberry Granola Bars (6 ct),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-14 11:15:00,3,3152,Each,Review (expires within 21 days),0,2026-12-11
+f62c16b1-19c7-4881-965f-720a1879c41f,PART014,Cranberry Granola Bars (6 ct),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-17 08:00:00,6,2210.0,Each,Review (expires within 21 days),0,2026-12-11
+799afb0e-c7aa-4a9a-bf02-7dbfe43f7bca,PART014,Cranberry Granola Bars (6 ct),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-19 16:04:00,8,1920.0,Each,Review (expires within 21 days),0,2026-12-11
+a5103ad1-ee43-4e7b-91d6-f58a949624ac,PART014,Cranberry Granola Bars (6 ct),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-29 13:06:00,18,1270.0,Each,Review (expires within 21 days),0,2026-12-11
+05889868-3f55-44bb-983c-ad194380f269,PART014,Cranberry Granola Bars (6 ct),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2027-01-27 13:15:00,47,950.0,Each,Ship OK,1,2026-12-11
+3b154bf6-6619-42b4-846d-6f1707ee9768,PART014,Cranberry Granola Bars (6 ct),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2027-01-31 11:19:00,51,1010.0,Each,Ship OK,1,2026-12-11
+364c0237-587f-47e1-821e-b92595de7cc7,PART015,Chocolate Covered Pretzels (8 oz),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-11-21 12:01:00,-20,230,Each,Expired,0,2026-12-11
+c66f134e-588d-4544-a63b-4d639076d743,PART015,Chocolate Covered Pretzels (8 oz),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-27 08:14:00,16,1100.0,Each,Review (expires within 21 days),0,2026-12-11
+bf3594bd-e82b-4551-8ff8-2c4f4d874f87,PART015,Chocolate Covered Pretzels (8 oz),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2026-12-28 18:02:00,17,2710.0,Each,Review (expires within 21 days),0,2026-12-11
+263260df-84be-437a-b740-1f8270d31c72,PART015,Chocolate Covered Pretzels (8 oz),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2027-01-11 16:17:00,31,1650.0,Each,Ship OK,1,2026-12-11
+41e15c52-103e-46ef-88ee-1849f98dba61,PART015,Chocolate Covered Pretzels (8 oz),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2027-01-14 06:45:00,34,3399,Each,Ship OK,1,2026-12-11
+a0f22ebb-3efb-4843-90c0-073404c573d8,PART015,Chocolate Covered Pretzels (8 oz),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2027-01-15 13:34:00,35,2700.0,Each,Ship OK,1,2026-12-11
+86bbdf21-9042-4e01-8b8e-6de00e313cdb,PART015,Chocolate Covered Pretzels (8 oz),Snacks,LOC-WARE-001,CrunchCo Distribution Center,2027-01-30 12:48:00,50,810.0,Each,Ship OK,1,2026-12-11
+e8df585d-7a65-4cfa-8c0c-ad79a49d7bdd,PART016,Gift Basket & Wrap Set,Packaging,LOC-WARE-001,CrunchCo Distribution Center,2026-11-30 15:31:00,-11,1766,Each,Expired,0,2026-12-11
+0e501ed1-9ac9-4071-8f08-b0a4ff1d3bde,PART016,Gift Basket & Wrap Set,Packaging,LOC-WARE-001,CrunchCo Distribution Center,2026-12-15 06:41:00,4,1190.0,Each,Review (expires within 21 days),0,2026-12-11
+6858dddc-0d51-406c-b3a9-358ab92b4e80,PART016,Gift Basket & Wrap Set,Packaging,LOC-WARE-001,CrunchCo Distribution Center,2026-12-26 17:35:00,15,1100.0,Each,Review (expires within 21 days),0,2026-12-11
+19c886cf-d4f4-49d1-9bdd-8bd3ce62d085,PART016,Gift Basket & Wrap Set,Packaging,LOC-WARE-001,CrunchCo Distribution Center,2027-01-25 15:42:00,45,1280.0,Each,Ship OK,1,2026-12-11
+c6556972-5662-48dc-944a-6d19e3ad777a,PART016,Gift Basket & Wrap Set,Packaging,LOC-WARE-001,CrunchCo Distribution Center,2027-01-29 15:11:00,49,1010.0,Each,Ship OK,1,2026-12-11

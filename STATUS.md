@@ -18,7 +18,7 @@ docker compose ps
 
 Observed `[SC|sco-mcp] Activate SUCCESS`, `Fact table built: 1,777 fact(s)`, `RUSH READY`, then the dashboard and MCP URLs. SCO and gateway reported healthy. Weather and MCP were up and serving requests. Only loopback ports 52773 and 8000 were published. On the earlier trial clone, repeating setup and cycling Compose down/up preserved the data and alert IDs.
 
-I ran `SELECT COUNT(*)` on each imported SC_Data table via `docker compose exec -T sco iris session IRIS -U SC`. The 17 counts matched the pinned files, totaling **30,938** rows. These include 120 inventory lots, 1,510 purchase orders, 1,777 supply shipments, 2,786 supply shipment lines and 3,620 sales orders. No CSV is tracked.
+I ran `SELECT COUNT(*)` on each imported SC_Data table via `docker compose exec -T sco iris session IRIS -U SC`. The 17 counts matched the pinned files, totaling **30,938** rows. These include 120 inventory lots, 1,510 purchase orders, 1,777 supply shipments, 2,786 supply shipment lines and 3,620 sales orders. No organizer CSV is tracked. The `bi/data` files are the derived Tableau extract.
 
 ## Functional checks
 
@@ -56,6 +56,10 @@ WHERE source='RushWeather' AND status='open' GROUP BY triggerObjectId
 -- LOC-WARE-001/2026-12-14   1
 -- LOC-WARE-001/2026-12-15   1
 ```
+
+### Tableau views
+
+On December 16, 2026, the same clean-clone steps on a new x86-64 host installed the `Rush_BI` views with the package. `python3 bi/export.py` returned SupplierOnTime 6, LateShipments 1,082, SupplyShipments 1,777, ExpiringLots 119 and HumidityAlerts 7 rows. `tests/test_api.py` (9 tests) and `tests/test_bi.py` (5 tests) passed. The bi/compose.jdbc.yaml override published port 1972 on loopback. Via `intersystems-irispython` DB-API from another container, the counts matched, and North Pole Confections showed 55.6%.
 
 ## MCP and dashboard
 

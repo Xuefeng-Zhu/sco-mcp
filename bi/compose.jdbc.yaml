@@ -1,0 +1,5 @@
+# Optional: publish the IRIS superserver on loopback for Tableau Desktop (JDBC/ODBC).
+# docker compose -f compose.yaml -f bi/compose.jdbc.yaml up -d sco
+services:
+  sco:
+    ports: ["127.0.0.1:1972:1972"]

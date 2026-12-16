@@ -1,0 +1,7 @@
+SupplierId,SupplierName,SupplierType,Street,City,State,PostalCode,Receipts,LateReceipts,OnTimeReceipts,OnTimePct,AvgDaysLate,MaxDaysLate,OverdueOpen,InTransit,NextCommittedArrival,SnapshotDate
+SUP-0001,North Pole Confections,strategic,200 Candy Ln,Hershey,PA,17033,304,135,169,55.6,2.5,8.0,3,10,2026-12-04 09:00:00,2026-12-11
+SUP-0002,Golden Oven Bakery,strategic,14 Baker St,Pittsburgh,PA,15222,292,127,165,56.5,2.4,8.0,3,18,2026-12-07 09:00:00,2026-12-11
+SUP-0003,Cocoa Ridge Chocolatiers,operational,88 Cocoa Ave,Burlington,VT,05401,276,91,185,67.0,2.1,7.0,8,12,2026-12-03 09:00:00,2026-12-11
+SUP-0004,Harvest Hollow Nut Co.,operational,5 Orchard Rd,Fresno,CA,93721,259,99,160,61.8,2.6,7.0,4,19,2026-12-02 09:00:00,2026-12-11
+SUP-0005,Prairie Crunch Snacks,commodity,410 Mill St,Omaha,NE,68102,267,114,153,57.3,2.4,7.0,3,15,2026-12-05 09:00:00,2026-12-11
+SUP-0006,Ribbon & Box Packaging,commodity,31 Industrial Pkwy,Columbus,OH,43215,269,107,162,60.2,2.4,7.0,1,14,2026-12-04 09:00:00,2026-12-11
