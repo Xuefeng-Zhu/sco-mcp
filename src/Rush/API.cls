@@ -81,10 +81,13 @@ ClassMethod RevenueByProduct() As %Status
 }
 
 /// Check warehouse humidity
-/// Compare seven forecast days with the preceding 21 days of synthetic indoor readings. Inspect zones with repeated threshold breaches first.
+/// Compare the active forecast with synthetic indoor history. Optional Open-Meteo outdoor peaks are read-only and leave SCO Issues unchanged.
+/// @query {"name":"live","required":false,"schema":{"type":"boolean","default":false},"description":"Include seven current Harrisburg daily maximum outdoor humidity forecasts from Open-Meteo."}
 ClassMethod HumidityRisk() As %Status
 {
-    quit ..Read("humidity_risk")
+    set live=$get(%request.Data("live",1),"false")
+    if (live'="true")&&(live'="false") quit ..Send("{""error"":""live must be true or false""}")
+    quit ..Send(##class(Rush.Service).Query("humidity_risk",^Rush("today"),^Rush("limit"),,,,(live="true")))
 }
 
 /// List open SCO Issues

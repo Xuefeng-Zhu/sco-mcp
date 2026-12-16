@@ -1,5 +1,6 @@
 """Validate one complete warehouse forecast before submitting the batch to SCO."""
 from datetime import date, timedelta
+from http.client import HTTPException
 import json
 from urllib.parse import urlencode
 from urllib.request import urlopen
@@ -37,3 +38,43 @@ def collect(endpoint, today, sites, fetch=read_week):
     if not batch:
         raise ValueError("No warehouse forecast")
     return sorted(batch)
+
+
+# The contest has one warehouse, in Harrisburg, Pennsylvania.
+ZONE = "America/New_York"
+METRIC = "relative_humidity_2m_max"
+PROVIDER = "https://api.open-meteo.com/v1/forecast"
+
+
+def open_meteo(site, coordinates, today, *, opener=urlopen):
+    """Validate the complete local week before caching any outdoor forecast."""
+    latitude, longitude = map(float, coordinates.split(","))
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+        raise ValueError("Invalid warehouse coordinates")
+    query = urlencode(dict(latitude=latitude, longitude=longitude, daily=METRIC,
+                            timezone=ZONE, forecast_days=7))
+    with opener(PROVIDER + "?" + query, timeout=6) as response:
+        data = json.load(response)
+    if data["timezone"] != ZONE or data["daily_units"][METRIC] != "%":
+        raise ValueError("Unexpected timezone or humidity unit")
+    daily = data["daily"]
+    if len(daily["time"]) != 7 or len(daily[METRIC]) != 7:
+        raise ValueError("Expected seven daily maxima")
+    readings = [{"location": site, "day": day, "humidity": rh}
+                for day, rh in zip(daily["time"], daily[METRIC])]
+    return collect(PROVIDER, today, [site], lambda *_: readings)
+
+
+def live_week(cache, site, coordinates, now, fetch=open_meteo):
+    """Caller serializes refreshes. Never serve a failed or previous-day week."""
+    from zoneinfo import ZoneInfo
+    today = now.astimezone(ZoneInfo(ZONE)).date().isoformat()
+    key = [site, coordinates, today]
+    if cache and cache.get("key") == key and now.timestamp() < cache["expires"]:
+        return cache
+    try:
+        rows = fetch(site, coordinates, today)
+    except (OSError, HTTPException, ValueError, TypeError, KeyError, AttributeError):
+        return dict(key=key, expires=now.timestamp()+60, status="unavailable")
+    return dict(key=key, expires=now.timestamp()+1800, status="ok", rows=rows,
+                fetched=now.strftime("%Y-%m-%dT%H:%M:%SZ"))

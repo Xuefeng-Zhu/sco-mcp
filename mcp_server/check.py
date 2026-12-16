@@ -27,12 +27,17 @@ async def main():
         assert names == (expected | {"create_issue"} if "--write" in sys.argv else expected)
         for tool in tools:
             args = {"product":"PART004"} if tool.name == "next_lot" else {}
+            if tool.name == "humidity_risk" and "--live" in sys.argv:
+                args = {"live":True}
             if tool.name == "create_issue":
                 args = {"location":"LOC-WARE-001","description":"Inspect packaging"}
             result = await client.call_tool(tool.name, args)
             assert not result.isError, result
             print(tool.name, json.dumps(args), json.dumps(result.structuredContent))
             assert result.structuredContent
+            if args.get("live"):
+                assert result.structuredContent["live"]["status"] == "ok"
+                assert len(result.structuredContent["live"]["forecast"]) == 7
 
 
 asyncio.run(main())

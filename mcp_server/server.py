@@ -69,10 +69,10 @@ async def revenue_by_product() -> dict[str, object]:
     return await request("revenue_by_product")
 
 
-@server.tool(annotations=read)
-async def humidity_risk() -> dict[str, object]:
-    """Seven-day warehouse forecast, high-day KPI and 21-day zone history for inspection priority."""
-    return await request("humidity_risk")
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
+async def humidity_risk(live: bool = False) -> dict[str, object]:
+    """Forecast, KPI and indoor history. Set live to add Open-Meteo outdoor peaks without changing Issues."""
+    return await request("humidity_risk", live=live)
 
 
 @server.tool(annotations=read)

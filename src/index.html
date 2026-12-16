@@ -39,10 +39,17 @@ meter{width:26%;height:16px}
 meter::-webkit-meter-optimum-value{background:#287b70}
 #revenue span{text-transform:capitalize}
 .weather{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
-#days{display:flex;gap:5px;margin-top:12px}
-#days div{background:#e4f3ef;border-radius:6px;text-align:center;font-size:13px;padding:7px 2px;flex:1}
-#days .high{background:#ffe7d8;color:var(--rust)}
-#days b{display:block;font-size:17px}
+.week{display:flex;gap:5px;margin-top:12px}
+.week div{background:#e4f3ef;border-radius:6px;text-align:center;font-size:13px;padding:7px 2px;flex:1}
+.week .high{background:#ffe7d8;color:var(--rust)}
+.week b{display:block;font-size:17px}
+#compare{font-size:14px;padding:7px 12px;margin-top:14px;background:#e4f3ef}
+#compare:hover,#compare[aria-expanded=true]{background:var(--mint)}
+#outlook{margin-top:14px;padding-top:12px;border-top:1px solid #dce9e5}
+#outlook strong{font-size:15px}
+#outlook a,#credit a{color:inherit}
+#outlook small,#credit{margin-top:5px}
+#credit:empty{display:none}
 #history{grid-column:1/-1;border-top:1px solid #dce9e5;padding-top:16px}
 #zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px;margin-top:12px}
 #zones b{font-size:15px}
@@ -67,7 +74,7 @@ output{width:100%;padding:12px 0 0;border:none;border-top:1px dashed #75a89c}
 main{padding:14px}header{font-size:14px;flex-wrap:wrap}.mast{font-size:18px}
 article,section{padding:16px}.stats{padding:0 8px}
 meter{width:20%}input,button{padding:10px}input{width:120px}
-#days{gap:2px}#days b{font-size:14px}.weather>div{min-width:0}
+.week{gap:2px}.week b{font-size:14px}.weather>div{min-width:0}
 }
 </style>
 <main>
@@ -92,7 +99,19 @@ meter{width:20%}input,button{padding:10px}input{width:120px}
 <article><h2>Revenue by product</h2><small>Closed sales orders in USD</small><div id="revenue"></div></article>
 </div>
 <article class="weather">
-<div><h2>Warehouse humidity</h2><small id="site"></small><div id="days"></div></div>
+<div>
+<h2 id="weatherTitle">Warehouse humidity</h2>
+<small id="site"></small><div id="days" class="week"></div>
+<small id="credit"></small>
+<button id="compare" type="button" aria-controls="outlook" aria-expanded="false" hidden>Compare live forecast</button>
+<div id="outlook" hidden>
+<strong>Harrisburg, PA · Outdoor humidity</strong>
+<small id="liveStatus" role="status"></small>
+<div id="liveDays" class="week"></div>
+<small>Daily peaks at 2 m · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>
+<small>Comparison only. SCO alerts and KPIs stay on the simulation.</small>
+</div>
+</div>
 <div><h2>Open humidity issues</h2><small id="mode"></small><div id="alerts"></div><div id="notice" role="status"></div></div>
 <div id="history" hidden>
 <h2>Where to inspect first</h2>
@@ -171,6 +190,40 @@ function inspection(row, issue) {
     }
   }
 }
+function week(parent, forecast) {
+  parent.replaceChildren()
+  for (const f of forecast) {
+    const day=add(parent,'div',f.day.slice(5).replace('-','/'),f.risk==='High'?'high':'')
+    day.title=f.day+' · '+f.risk
+    add(day,'b',f.humidity+'%')
+  }
+}
+function fetchedAt(iso) {
+  return new Date(iso).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',
+    hour:'numeric',minute:'2-digit',timeZoneName:'short'})
+}
+async function compare() {
+  const button=el('#compare'), panel=el('#outlook'), status=el('#liveStatus')
+  panel.hidden=!panel.hidden
+  button.setAttribute('aria-expanded',String(!panel.hidden))
+  button.textContent=panel.hidden?'Compare live forecast':'Hide live forecast'
+  if (panel.hidden) return
+  button.disabled=true
+  el('#liveDays').replaceChildren()
+  status.classList.remove('failure')
+  status.textContent='Checking Open-Meteo…'
+  try {
+    const {live,threshold}=await get('humidity_risk?live=true')
+    if (live.status!=='ok') throw Error()
+    week(el('#liveDays'),live.forecast)
+    status.textContent=live.high_days+' of 7 days above '+threshold+'% · Fetched '+fetchedAt(live.fetched)
+  } catch {
+    status.textContent='Live weather unavailable. Close and reopen in a minute to retry.'
+    status.classList.add('failure')
+  } finally {
+    button.disabled=false
+  }
+}
 const views = {
   do_this_first({actions}) {
     el('#priority span').textContent = actions.map((a,i)=>i ? a[0].toLowerCase()+a.slice(1) : a).join(' · then ') || 'No urgent actions.'
@@ -219,9 +272,20 @@ const views = {
       }
       el('#history').hidden=false
     }
-    for (const f of r.forecast) {
-      const day=add(el('#days'),'div',f.day.slice(5).replace('-','/'),f.risk==='High'?'high':'')
-      add(day,'b',f.humidity+'%')
+    week(el('#days'),r.forecast)
+    if (r.integration.source==='Open-Meteo') {
+      el('#weatherTitle').textContent='Harrisburg, PA · Outdoor humidity'
+      const credit=el('#credit')
+      add(credit,'a','Weather by Open-Meteo').href='https://open-meteo.com/'
+      credit.append(' · ')
+      add(credit,'a','CC BY 4.0').href='https://creativecommons.org/licenses/by/4.0/'
+      credit.append(' · Daily peaks at 2 m · Fetched '+fetchedAt(r.integration.fetched))
+      if (r.integration.stale) add(credit,'b',' · Refresh overdue. Check the forecast before acting.','failure')
+    } else {
+      el('#site').textContent+=' · Simulated'
+      el('#compare').hidden=false
+      el('#compare').onclick=compare
+      if (new URLSearchParams(location.search).get('live')==='true') compare()
     }
   },
   list_issues(r) {

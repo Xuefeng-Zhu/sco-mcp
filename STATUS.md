@@ -1,5 +1,28 @@
 # Verification report
 
+## Open-Meteo · December 16, 2026
+
+On x86-64 Sandcovery the default simulation passed all 27 tests, including the provider parser, local date rollover, cache expiry and timeout recovery. Run the following checks on a disposable clone with Playwright, Chromium and `openapi-spec-validator`. The live checks contact Open-Meteo and use the current Harrisburg week.
+
+```sh
+./setup.sh
+python3 -m unittest discover tests
+python3 tests/browser.py
+python3 tests/weather_live.py
+docker compose exec -T mcp python check.py --live
+docker compose exec -T mcp python check.py --stdio --live
+./setup.sh --live
+python3 tests/weather_live.py --live
+./setup.sh
+```
+
+- **Comparison.** The [Open-Meteo](https://open-meteo.com/) forecast for December 16–22 had seven daily outdoor peaks above 75%. At a 375-pixel viewport the comparison displayed all seven. The simulation retained three high days and the original three Issue IDs. The unavailable state cleared the comparison and left the simulation visible.
+- **Live production.** The isolated live database received seven readings through `Rush.MapForecast`. Its KPI returned seven high days and SCO created seven Issues. Switching back to the simulation restored the same three Issue IDs. Live results change with the weather.
+- **Provider outage.** With the cached response cleared and the upstream unreachable, the scheduled worker logged the failure. The last forecast and Issue responses were byte-for-byte unchanged. After reconnecting, the next poll succeeded and advanced the fetch timestamp without restarting SCO.
+- **Cloud image.** The public configuration passed initialization and build verification. The live comparison matched between MCP and REST, and both write routes returned 403.
+
+Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Counts use the app’s strict humidity threshold.
+
 ## Forecast pipeline
 
 On December 16, 2026, a native x86-64 Sandcovery instance ran the local HTTP source against SCO Community 2026.1-1.7.3. Both a clean install and a repeat setup processed the seven readings. The SCO model API returned `SC.Data.RushForecast`. Run these queries in the **SC** namespace after setup.
@@ -156,4 +179,4 @@ Curl returned the CrunchCo HTML. Headless Chromium through the gateway showed 52
 - The native KPI curl above returns integer 68 for 185/276 (67.03%). This looks like upward rounding. Check intended behavior with the vendor before filing. The dashboard derives 67.0% from the native counts.
 - Anonymous access returned 401 without a browser challenge on the unmodified gateway. Setup adds the Basic challenge for /rush/. The demo image also needs the IPM mapping in SC. These are installation observations.
 - The SDK emits a nonfatal Pydantic settings warning about the lifespan annotation on stderr. Both transports passed. Desktop client applications themselves, ARM and other host platforms were not tested.
-- The app targets this static contest snapshot and one warehouse. Deduplication assumes the configured single polling worker. The mock is synthetic. Production deployment would need identity, TLS, operational monitoring and real forecast data. The MCP write confirmation is a client responsibility.
+- The app targets this static contest snapshot and one warehouse. Deduplication assumes the configured single polling worker. The optional Open-Meteo source measures outdoor risk. Production deployment would need identity, TLS, operational monitoring, appropriate provider terms and local indoor sensors. The MCP write confirmation is a client responsibility.

@@ -4,7 +4,7 @@
 
 SCO MCP helps Sam pick the next shippable lot, call late suppliers, and act on humidity alerts using InterSystems Supply Chain Orchestrator. [Open the read-only dashboard](https://sco-mcp.developer.iris-cloud.app/rush/) without signing in or [watch the three-minute walkthrough](https://youtu.be/kRwZiHrUXfs). For a local install, run `./setup.sh` from a clean clone on x86-64 Linux with Docker Compose v2.
 
-[Try the API](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) · [Tableau supplier report](https://public.tableau.com/app/profile/frank.zhu7691/viz/SCOMCPSamsMondaySupplierCallList/Dashboard1) · [Clean install](#clean-install) · [Bonus Table](#bonus-table)
+[Compare live weather](https://sco-mcp.developer.iris-cloud.app/rush/?live=true) · [Try the API](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) · [Tableau supplier report](https://public.tableau.com/app/profile/frank.zhu7691/viz/SCOMCPSamsMondaySupplierCallList/Dashboard1) · [Clean install](#clean-install) · [Bonus Table](#bonus-table)
 
 **Local setup.** Open [Warehouse dispatch](http://localhost:52773/rush/) with `superuser` / `SYS`, or connect an MCP client to `http://127.0.0.1:8000/mcp`. Ask **“Which lot of PART004 can I ship today, and which supplier needs a call?”**
 
@@ -62,7 +62,7 @@ The [native dashboard](src/Rush/Dispatch.cls) loads in the SC namespace when IPM
    python3 tests/test_api.py
    ```
 
-5. Stop with `docker compose down`. Resume with `docker compose up -d`. Durable data stays in `.runtime`. Rerun `./setup.sh` to reinstall code and rebuild the snapshot cubes. For a completely independent dataset use a new clone after stopping the previous stack.
+5. Stop with `docker compose down`. Resume the simulation with `docker compose up -d`. See [Open-Meteo](#open-meteo) for live mode. Durable data stays in `.runtime`. Rerun `./setup.sh` to reinstall code and rebuild the snapshot cubes. For a completely independent dataset use a new clone after stopping the previous stack.
 
 **Local demo only.** The gateway uses the starter credentials. MCP HTTP has no login and is read-only by default. Keep both ports private. For a hosted demo use a private tunnel or authenticated TLS proxy, a dedicated least-privilege account and a matching MCP host/origin allowlist. Do not expose the management portal or demo credentials. Nothing is deployed by setup beyond the local Docker host.
 
@@ -130,13 +130,13 @@ Each of the eight read tools maps directly to `GET /rush/api/{name}`. The Python
 | `expiring_inventory` | Units expiring from today through day 21 inclusive divided by all positive units. Expired units shown separately. |
 | `late_sales_orders` | Non-closed orders past committed delivery day, plus five oldest. |
 | `revenue_by_product` | Sum USD line values on closed orders in the snapshot. |
-| `humidity_risk` | Seven forecast days, SCO high-day counts and [21 days of indoor peaks](docs/humidity-history.md) ranked by zone. |
+| `humidity_risk` | Seven forecast days, SCO high-day counts and [21 days of indoor peaks](docs/humidity-history.md) ranked by zone. Set `live: true` to add [Open-Meteo](#open-meteo) outdoor peaks. |
 | `list_issues` | Open SCO Issues, newest first. |
 | `create_issue` **WRITE** | POST JSON such as `{"location":"LOC-WARE-001","description":"Inspect packaging"}`. Returns the new SCO uid. |
 
 Open [`/rush/api/docs`](http://localhost:52773/rush/api/docs) from **API docs** on the dashboard. Expand `GET /next_lot`, select **Try it out**, then **Execute** with the example values. Swagger UI 5.32.0 ships locally and uses the browser’s Basic login. [`/rush/api/openapi.json`](http://localhost:52773/rush/api/openapi.json) lists each MCP tool name as its operation ID. Both local POST operations change SCO data. The dashboard submits `POST /rush/api/close_issue` with JSON fields `id` and `note` (1–512 characters). Only open humidity Issues from RushWeather can be closed. This action is available through authenticated REST and stays outside MCP, even when MCP creation is enabled.
 
-Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to customize defaults, then rerun setup. The date changes the operational cutoff, receipt filter and forecast window. Inventory balances and closed-order statuses remain the original snapshot. Historical Issues persist. The request-level date override only affects the lot lookup.
+Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to customize defaults, then rerun setup. The date changes the operational cutoff, receipt filter and simulated forecast window. Live weather always starts on the current Harrisburg date. Inventory balances and closed-order statuses remain the original snapshot. Historical Issues persist. The request-level date override only affects the lot lookup.
 
 ### Automatic interactive API documentation
 
@@ -144,7 +144,7 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 
 ### Verify the SCO components with IPM
 
-[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. The published 1.1.0 package includes the automatic documentation classes and zone history. It predates the native dashboard, inspection workflow and forecast pipeline. An IPM-only install does not provision the dataset or start the web stack. For a working dashboard, run `./setup.sh` from a clean clone. It mounts the Python helpers, Swagger assets and CSV under `/rush/src`, imports the contest data and starts the gateway and weather service.
+[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. The published 1.1.0 package includes the automatic documentation classes and zone history. It predates the native dashboard, inspection workflow, forecast pipeline and Open-Meteo option. An IPM-only install does not provision the dataset or start the web stack. For a working dashboard, run `./setup.sh` from a clean clone. It mounts the Python helpers, Swagger assets and CSV under `/rush/src`, imports the contest data and starts the gateway and weather service.
 
 For a local checkout mounted at `/rush`, setup runs `zpm "load /rush"`. To install [sco-mcp 1.1.0 from the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) on a fresh instance, open an IRIS terminal in **SC** and run the first line below. If setup already loaded the checkout, skip the first line. The remaining commands check the installed module and both API classes.
 
@@ -157,11 +157,31 @@ write ##class(%Dictionary.ClassDefinition).%ExistsId("Rush.AutoDocs"),!
 
 Look for `sco-mcp` version `1.1.0` and a result of `1` for both class checks. With the full stack running, open **API docs** and run `GET /next_lot` for `PART004` at `LOC-WARE-001`. On the December 11 snapshot, Sam should pick 93 units expiring January 4, 2027.
 
+### Open-Meteo
+
+**Compare weather without changing the demo.** Open [Warehouse dispatch](https://sco-mcp.developer.iris-cloud.app/rush/?live=true) and look under **Warehouse humidity**. **Compare live forecast** shows seven outdoor daily peaks alongside the simulated week. The three snapshot alerts, the KPI and the inspection history stay unchanged. A normal page load makes no Open-Meteo request.
+
+- [REST with live comparison](https://sco-mcp.developer.iris-cloud.app/rush/api/humidity_risk?live=true) and MCP `humidity_risk` with `{"live":true}` return the extra `live` object. Check `live.status` before reading `live.forecast`. If the provider is unavailable, the comparison omits readings and reports `unavailable`.
+- The [forecast client](src/forecast_feed.py) requests `relative_humidity_2m_max` at the Harrisburg warehouse coordinates stored in SCO. Seven dates start today in `America/New_York`. Outdoor relative humidity at two meters is a reason to inspect storage. Indoor conditions still need to be checked on site.
+- The server shares one validated week across clients for up to 30 minutes, refreshes at the local date change and waits one minute after a failed request. Weather data from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Rush labels days above the configured limit and counts them. The [free API](https://open-meteo.com/en/terms) is for non-commercial use.
+
+**Drive local SCO alerts with live weather.** From the GitHub checkout, choose one setup command at a time.
+
+```sh
+./setup.sh --live
+# To return to the original simulation and its inspection records
+./setup.sh
+```
+
+The [live Compose override](compose.live.yaml) stores its own database in `.runtime/external-live`. To resume it after stopping, run `docker compose -f compose.yaml -f compose.live.yaml up -d`. The live warehouse forecast goes through the [same SCO pipeline](#humidity-data-integration), so the KPI, priority list and new Issues reflect current outdoor peaks. The inventory, orders and synthetic indoor history remain on the contest snapshot. Open Issues persist until inspected.
+
+Live setup requires a successful forecast load. On a later outage, the production keeps the last committed week. The dashboard shows its fetch time and flags readings older than 32 minutes. The simulation uses `.runtime/external` and works independently of Open-Meteo.
+
 ### Humidity data integration
 
 **Task 3 uses SCO Data Integration, a Business KPI and SCO Issues.** Open the [live humidity response](https://sco-mcp.developer.iris-cloud.app/rush/api/humidity_risk) and look for `integration`. It identifies the target model, the transform, the seven readings and the UTC time the forecast last changed.
 
-1. [Rush.Weather](src/Rush/Weather.cls) polls the [external mock](weather/server.py) every 60 seconds. The [source check](src/forecast_feed.py) requires one reading per warehouse per day for the full week. Developer Cloud generates the same input in its single container. Both modes send a typed [forecast batch](src/Rush/ForecastBatch.cls) to the same queued operation.
+1. By default [Rush.Weather](src/Rush/Weather.cls) polls the [external mock](weather/server.py) every 60 seconds. The [source check](src/forecast_feed.py) requires one reading per warehouse per day for the full week. Developer Cloud generates the same input in its single container. Both modes send a typed [forecast batch](src/Rush/ForecastBatch.cls) to the same queued operation.
 2. [Rush.LoadForecast](src/Rush/LoadForecast.cls) runs the [DTL mapping](src/Rush/MapForecast.cls) for each reading. The target is [SC.Data.RushForecast](src/SC/Data/RushForecast.cls), a custom SCO object keyed by warehouse and date. At the default threshold, 75% is normal and 76% is high.
 3. The operation commits the forecast and new `SC_Data.Issue` rows in one transaction. A failed write leaves the previous week intact. An open Issue suppresses duplicates. After an inspection, a higher reading above the limit or a return to high risk can trigger a new Issue.
 4. Changed forecasts rebuild the `RushWeather` cube. The `RushHumidDays` KPI counts three high days on December 13–15. Closing an Issue changes the open count while the KPI still shows three.

@@ -8,8 +8,14 @@ Method OnProcessInput(pInput As %RegisteredObject, Output pOutput As %Registered
     set sc=1
     try {
         set today=^Rush("today"),threshold=^Rush("limit")
-        set rows={}.%FromJSON(..ReadWeek(today))
         set batch=##class(Rush.ForecastBatch).%New()
+        if $system.Util.GetEnviron("WEATHER_URL")="open-meteo" {
+            set live={}.%FromJSON(..Live())
+            if live.status'="ok" throw ##class(%Exception.General).%New("Open-Meteo unavailable. Keeping last committed forecast.")
+            set rows=live.rows,batch.Fetched=live.fetched
+        } else {
+            set rows={}.%FromJSON(..ReadWeek(today))
+        }
         for i=0:1:rows.%Size()-1 {
             set item=rows.%Get(i),reading=##class(Rush.Reading).%New()
             set reading.Location=item.%Get(0),reading.Day=item.%Get(1)
@@ -30,6 +36,34 @@ ClassMethod ReadWeek(today As %String) As %String [ Language = python ]
     collect = runpy.run_path("/rush/src/forecast_feed.py")["collect"]
     sites = [row[0] for row in iris.sql.exec("SELECT uid FROM SC_Data.Location WHERE type='Warehouse'")]
     return json.dumps(collect(os.getenv("WEATHER_URL") or "http://weather:8080", today, sites))
+}
+
+/// Serialize refreshes across HTTP, MCP and the production worker.
+ClassMethod Live() As %String
+{
+    lock +^Rush("meteo"):8
+    if '$test quit "{""status"":""unavailable""}"
+    try {
+        set result=..RefreshLive($get(^Rush("meteo")))
+        set ^Rush("meteo")=result
+    } catch ex {
+        lock -^Rush("meteo")
+        throw ex
+    }
+    lock -^Rush("meteo")
+    quit result
+}
+
+ClassMethod RefreshLive(cached As %String) As %String [ Language = python ]
+{
+    import iris, json, runpy
+    from datetime import datetime, timezone
+    live_week = runpy.run_path("/rush/src/forecast_feed.py")["live_week"]
+    sites = list(iris.sql.exec("SELECT uid,coordinates FROM SC_Data.Location WHERE type='Warehouse'"))
+    if len(sites) != 1 or sites[0][0] != "LOC-WARE-001":
+        return json.dumps({"status":"unavailable"})
+    return json.dumps(live_week(json.loads(cached) if cached else None,
+                                sites[0][0], sites[0][1], datetime.now(timezone.utc)))
 }
 
 ClassMethod Attach(reload As %Boolean) As %Status
