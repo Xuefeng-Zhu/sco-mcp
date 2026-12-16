@@ -5,6 +5,9 @@ ClassMethod Web() As %Status
     new $namespace
     zn "%SYS"
     set app("NameSpace")="SC",app("DispatchClass")="Rush.API",app("AutheEnabled")=32,app("Enabled")=1
+    // RUSH_PUBLIC=1 (Developer Cloud image only): anonymous read-only demo. Rush.API
+    // exposes fixed read routes, and RUSH_READ_ONLY=1 turns create_issue off.
+    if $system.Util.GetEnviron("RUSH_PUBLIC")=1 set app("AutheEnabled")=64,app("MatchRoles")=":%All"
     if ##class(Security.Applications).Exists("/rush") quit ##class(Security.Applications).Modify("/rush",.app)
     quit ##class(Security.Applications).Create("/rush",.app)
 }

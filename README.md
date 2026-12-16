@@ -51,6 +51,19 @@ Explore the same requests in [Swagger UI](http://localhost:52773/rush/api/docs) 
 
 **Local demo only.** The gateway uses the starter credentials. MCP HTTP has no login and is read-only by default. Keep both ports private. For a hosted demo use a private tunnel or authenticated TLS proxy, a dedicated least-privilege account and a matching MCP host/origin allowlist. Do not expose the management portal or demo credentials. Nothing is deployed by setup beyond the local Docker host.
 
+## Online demo (InterSystems Developer Cloud)
+
+The root [`Dockerfile`](Dockerfile) builds one self-contained SCO image for [Developer Cloud](https://cloud.sandbox.developer.intersystems.com/). At build time it installs the IPM module in SC, imports the pinned organizer CSVs, builds the cubes and attaches the humidity poller. The humidity series is computed in-process (`WEATHER_URL=builtin`), so there is no weather container. Local Docker Compose setup above does not use this file.
+
+| Developer Cloud setting | Value |
+| --- | --- |
+| Repository / branch | `Xuefeng-Zhu/sco-mcp` / `devcloud` |
+| IRIS init method | `SC:##class(Rush.DevCloud).Init()` |
+| Port | default (52773, bundled web server) |
+| Variables | none required. Optional: `RUSH_ADMIN_PASSWORD` sets the `superuser` password |
+
+After deploy, `/` redirects to the dashboard at `/rush/`. REST is under `/rush/api/...`, Swagger UI at `/rush/api/docs`, and a read-only MCP endpoint (Streamable HTTP, stateless JSON) at `/rush/mcp`. The online demo is public and read-only: no login on `/rush`, `create_issue` answers 403 and is not listed as an MCP tool. The starter account passwords are replaced with random ones at build time. Check the image locally with `docker compose -f devcloud/compose.yaml up --build -d` and run the init method as shown in [devcloud/compose.yaml](devcloud/compose.yaml).
+
 ## Client configuration
 
 Use the absolute clone path. The stdio examples launch the server inside the running container with no host Python dependencies. Docker must be on the desktop client's PATH. Replace `/absolute/holiday-rush` in the example.

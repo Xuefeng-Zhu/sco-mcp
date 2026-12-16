@@ -1,0 +1,11 @@
+# Local check of the Developer Cloud image: docker compose -f devcloud/compose.yaml up --build -d
+# then run the init method (Developer Cloud does this itself):
+#   docker compose -f devcloud/compose.yaml exec -T iris iris session IRIS -U SC '##class(Rush.DevCloud).Init()'
+services:
+  iris:
+    build: ..
+    command: --check-caps false --ISCAgent false
+    ports: ["127.0.0.1:52773:52773"]
+    volumes: ["devcloud-data:/data"]
+volumes:
+  devcloud-data:

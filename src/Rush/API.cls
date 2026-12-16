@@ -19,6 +19,8 @@ XData UrlMap
 <Route Url="/swagger/swagger-ui-bundle.js" Method="GET" Call="Script"/>
 <Route Url="/api/docs/" Method="GET" Call="Docs"/>
 <Route Url="/api/create_issue" Method="POST" Call="Create"/>
+<Route Url="/mcp" Method="POST" Call="MCP"/>
+<Route Url="/mcp" Method="GET" Call="MCPGet"/>
 </Routes>
 }
 
@@ -110,6 +112,11 @@ ClassMethod Read(action As %String) As %Status
 
 ClassMethod Create() As %Status
 {
+    if $system.Util.GetEnviron("RUSH_READ_ONLY")=1 {
+        set %response.Status="403 Forbidden",%response.ContentType="application/json"
+        write "{""error"":""Read-only demo""}"
+        quit 1
+    }
     try {
         set obj={}.%FromJSON(%request.Content)
         set valid=(obj.%GetTypeOf("location")="string")&&(obj.%GetTypeOf("description")="string")
@@ -118,6 +125,25 @@ ClassMethod Create() As %Status
     }
     if '$get(valid) quit ..Send("{""error"":""Expected JSON strings for location and description""}")
     quit ..Send(##class(Rush.Service).Query("create_issue",^Rush("today"),^Rush("limit"),"",obj.location,obj.description))
+}
+
+/// Streamable HTTP MCP endpoint (stateless, JSON responses, read-only tools).
+ClassMethod MCP() As %Status
+{
+    set body=""
+    if $isobject(%request.Content) { do %request.Content.Rewind() set body=%request.Content.Read(3000000) }
+    set reply=##class(Rush.MCP).Handle(body)
+    if reply="" set %response.Status="202 Accepted" quit 1
+    set %response.ContentType="application/json"
+    write reply
+    quit 1
+}
+
+ClassMethod MCPGet() As %Status
+{
+    set %response.Status="405 Method Not Allowed"
+    do %response.SetHeader("Allow","POST")
+    quit 1
 }
 
 ClassMethod Send(body As %String) As %Status

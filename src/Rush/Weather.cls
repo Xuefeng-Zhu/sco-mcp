@@ -21,14 +21,27 @@ Method OnProcessInput(pInput As %RegisteredObject, Output pOutput As %Registered
 
 ClassMethod Poll(today As %String, threshold As %Integer) [ Language = python ]
 {
-    import iris, json, urllib.parse, urllib.request, uuid
+    import iris, json, os, urllib.parse, urllib.request, uuid
+    from datetime import date, timedelta
+    # WEATHER_URL=builtin (single-container Developer Cloud image) computes the same
+    # series as weather/server.py in-process instead of calling the mock service.
+    service = os.environ.get("WEATHER_URL") or "http://weather:8080"
+    def builtin(site):
+        start = date.fromisoformat(today)
+        offset = 0 if site == "LOC-WARE-001" else sum(site.encode()) % 8
+        return [{"location": site, "day": (start + timedelta(days=n)).isoformat(), "humidity": rh + offset}
+                for n, rh in enumerate([62, 75, 81, 89, 78, 68, 60])]
+    def fetch(site):
+        if service == "builtin":
+            return builtin(site)
+        args = urllib.parse.urlencode(dict(start=today,location=site))
+        with urllib.request.urlopen(service.rstrip("/")+"/forecast?"+args,timeout=5) as res:
+            return json.load(res)
     days = []
     for (site,) in iris.sql.exec("SELECT uid FROM SC_Data.Location WHERE type='Warehouse'"):
-        args = urllib.parse.urlencode(dict(start=today,location=site))
-        with urllib.request.urlopen("http://weather:8080/forecast?"+args,timeout=5) as res:
-            for item in json.load(res):
-                rh = item["humidity"]
-                days.append((site,item["day"],rh,"High" if rh>threshold else "Normal"))
+        for item in fetch(site):
+            rh = item["humidity"]
+            days.append((site,item["day"],rh,"High" if rh>threshold else "Normal"))
     if not days:
         raise ValueError("No warehouse forecast")
     iris.tstart()

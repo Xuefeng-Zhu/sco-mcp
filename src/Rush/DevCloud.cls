@@ -1,0 +1,60 @@
+/// InterSystems Developer Cloud post-start hook. IRIS init method:
+///   SC:##class(Rush.DevCloud).Init()
+/// The Dockerfile already loaded the snapshot and built the cubes, so this only waits for
+/// the SC production, refreshes the humidity forecast and Issues once, and applies
+/// optional variables (SNAPSHOT_DATE, HUMIDITY_THRESHOLD, RUSH_ADMIN_PASSWORD).
+Class Rush.DevCloud Extends %RegisteredObject
+{
+
+ClassMethod Init() As %Status
+{
+    set sc=1
+    try {
+        if '$get(^Rush("loaded")) throw ##class(%Exception.General).%New("Rush","NoData",,"Snapshot not baked into the image")
+        set today=$system.Util.GetEnviron("SNAPSHOT_DATE") set:today="" today=$get(^Rush("today"),"2026-12-11")
+        set limit=$system.Util.GetEnviron("HUMIDITY_THRESHOLD") set:limit="" limit=$get(^Rush("limit"),75)
+        do ##class(Rush.Install).Validate(today,limit)
+        set ^Rush("today")=today,^Rush("limit")=+limit
+        set password=$system.Util.GetEnviron("RUSH_ADMIN_PASSWORD")
+        if password'="" $$$ThrowOnError(..AdminPassword(password))
+        for i=1:1:180 quit:##class(Ens.Director).IsProductionRunning()  hang 1
+        if '##class(Ens.Director).IsProductionRunning() $$$ThrowOnError(##class(Ens.Director).StartProduction("SC.Core.BP.SCDefaultProduction"))
+        $$$ThrowOnError(##class(Rush.Weather).Attach())
+        do ##class(Rush.Weather).Poll(^Rush("today"),^Rush("limit"))
+        if $get(^Rush("dirty")) {
+            $$$ThrowOnError(##class(%DeepSee.Utils).%BuildCube("RushWeather"))
+            kill ^Rush("dirty")
+        }
+        set ^Rush("devcloud","init")=$zdatetime($ztimestamp,3)_" UTC"
+    } catch ex {
+        set sc=ex.AsStatus()
+    }
+    quit sc
+}
+
+ClassMethod AdminPassword(password As %String) As %Status [ Private ]
+{
+    new $namespace
+    zn "%SYS"
+    set p("Password")=password,p("ChangePassword")=0,p("PasswordNeverExpires")=1
+    quit ##class(Security.Users).Modify("superuser",.p)
+}
+
+/// Build time only: replace the well-known starter passwords with random ones so the
+/// public Management Portal cannot be opened with SYS. CSPSystem (web gateway) is kept.
+ClassMethod LockStarterAccounts() As %Status
+{
+    new $namespace
+    zn "%SYS"
+    set sc=1
+    for name="superuser","_SYSTEM","Admin","SuperUser" {
+        continue:'##class(Security.Users).Exists(name)
+        kill p
+        set p("Password")=##class(%SYSTEM.Encryption).Base64Encode(##class(%SYSTEM.Encryption).GenCryptRand(24))
+        set p("ChangePassword")=0
+        set sc=$system.Status.AppendStatus(sc,##class(Security.Users).Modify(name,.p))
+    }
+    quit sc
+}
+
+}
