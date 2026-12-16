@@ -1,0 +1,38 @@
+"""Exercise the actual MCP wire protocol with the Python SDK."""
+import asyncio
+import json
+import sys
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from mcp.client.streamable_http import streamable_http_client
+import os
+
+expected = {"supplier_on_time", "next_lot", "expiring_inventory", "late_sales_orders",
+            "revenue_by_product", "list_issues", "humidity_risk"}
+
+
+async def main():
+    if "--stdio" in sys.argv:
+        transport = stdio_client(StdioServerParameters(command=sys.executable,
+                                 args=["server.py"], env=dict(os.environ)))
+    else:
+        transport = streamable_http_client("http://127.0.0.1:8000/mcp")
+    async with transport as streams, ClientSession(*streams[:2]) as client:
+        info = await client.initialize()
+        print(info.serverInfo.name, info.protocolVersion)
+        tools = (await client.list_tools()).tools
+        print("tools", [t.name for t in tools])
+        names = {t.name for t in tools}
+        assert {t.name for t in tools if t.annotations.readOnlyHint} == expected
+        assert names == (expected | {"create_issue"} if "--write" in sys.argv else expected)
+        for tool in tools:
+            args = {"product":"PART004"} if tool.name == "next_lot" else {}
+            if tool.name == "create_issue":
+                args = {"location":"LOC-WARE-001","description":"Inspect packaging"}
+            result = await client.call_tool(tool.name, args)
+            assert not result.isError, result
+            print(tool.name, json.dumps(args), json.dumps(result.structuredContent))
+            assert result.structuredContent
+
+
+asyncio.run(main())
