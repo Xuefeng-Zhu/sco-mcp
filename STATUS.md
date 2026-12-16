@@ -1,5 +1,33 @@
 # Verification report
 
+## Monday Rescue Plan · December 16, 2026
+
+A clean clone with candidate `253a68e` passed all 31 tests without skips. The x86-64 Sandcovery run used SCO Community 2026.1-1.7.3 and the pinned December 11 data. The [independent CSV allocator](tests/test_rescue.py) compares each blocked order ID, including partially shipped lines. The four scenarios leave **23 / 13 / 0 / 0** committed orders blocked and **29 / 18 / 6 / 0** requested orders blocked for 0 / 20 / 50 / 63 additional packs. Ties between inbound shipments favor the earlier commitment. Cocoa Ridge's December 9 shipment ranks first.
+
+Reproduce on a clean, disposable checkout with Docker Compose, Python, Playwright Chromium and `openapi-spec-validator`. The final inspection command changes one Issue on this local instance.
+
+```sh
+./setup.sh
+python3 -m unittest discover -s tests -v
+python3 tests/library_docs.py
+docker compose exec -T mcp python check.py
+docker compose exec -T mcp python check.py --stdio
+python3 tests/browser.py
+python3 tests/weather_live.py
+python3 tests/inspection.py --close-demo-issue
+```
+
+For the separate public-mode image, run the init method in [devcloud/compose.yaml](devcloud/compose.yaml). Use its actual base URL including the trailing slash. The checks below use the default port on a host where the local stack is stopped.
+
+```sh
+python3 tests/readonly_demo.py http://127.0.0.1:52773/rush/
+python3 tests/rescue_browser.py http://127.0.0.1:52773/rush/
+```
+
+The public checks compare the nine REST responses with the nine read-only MCP tools, validate generated schemas, reject malformed scenarios, and verify both write routes return 403. Chromium checks both ship dates, order details, supplier alternatives, the 375 px layout, independent tabs and inspection reset. Public inspection leaves the underlying three Issues unchanged. The authenticated local workflow closes one Issue, leaving two open while the native high-humidity KPI stays at three.
+
+Earlier reports below describe the features and test counts at the time of each run.
+
 ## Open-Meteo · December 16, 2026
 
 On x86-64 Sandcovery the default simulation passed all 27 tests, including the provider parser, local date rollover, cache expiry and timeout recovery. Run the following checks on a disposable clone with Playwright, Chromium and `openapi-spec-validator`. The live checks contact Open-Meteo and use the current Harrisburg week.
