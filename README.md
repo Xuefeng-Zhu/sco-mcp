@@ -4,21 +4,32 @@
 
 SCO MCP helps Sam pick the next shippable lot, call late suppliers, and act on humidity alerts using InterSystems Supply Chain Orchestrator. [Open the read-only dashboard](https://sco-mcp.developer.iris-cloud.app/rush/) without signing in or [watch the three-minute walkthrough](https://youtu.be/kRwZiHrUXfs). For a local install, run `./setup.sh` from a clean clone on x86-64 Linux with Docker Compose v2.
 
-[Compare live weather](https://sco-mcp.developer.iris-cloud.app/rush/?live=true) · [Try the API](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) · [Tableau supplier report](https://public.tableau.com/app/profile/frank.zhu7691/viz/SCOMCPSamsMondaySupplierCallList/Dashboard1) · [Clean install](#clean-install) · [Bonus Table](#bonus-table)
+## Three-minute guide for judges
 
-**Local setup.** Open [Warehouse dispatch](http://localhost:52773/rush/) with `superuser` / `SYS`, or connect an MCP client to `http://127.0.0.1:8000/mcp`. Ask **“Which lot of PART004 can I ship today, and which supplier needs a call?”**
+In [Warehouse dispatch](https://sco-mcp.developer.iris-cloud.app/rush/), start with **Do this first**. Use these four checks to verify Sam’s priorities on the December 11, 2026 snapshot.
 
-## Sam's morning shift in 3 minutes
+1. **Native SCO dashboard.** [View the DeepSee screenshot](https://sco-mcp.developer.iris-cloud.app/rush/deepsee.png). In **Warehouse checks**, find three high-humidity days and three open alerts. In **Supplier calls**, call North Pole Confections first. Just **55.6%** of its deliveries arrived on time.
+2. **Live weather.** [Compare the forecasts](https://sco-mcp.developer.iris-cloud.app/rush/?live=true) under **Warehouse humidity**. The simulation peaks at **89% on December 14**. Open-Meteo shows seven daily outdoor humidity peaks for Harrisburg, PA, starting today. Its values change while the snapshot keeps its three alerts.
+3. **SCO Data Integration.** [Inspect the humidity response](https://sco-mcp.developer.iris-cloud.app/rush/api/humidity_risk). Under `integration`, follow seven readings through `Rush.MapForecast` into `SC.Data.RushForecast`. The `RushHumidDays` KPI counts days **above** 75%. December 12 is exactly 75%, so it stays normal.
+4. **MCP.** [Run the sample command](https://github.com/Xuefeng-Zhu/sco-mcp#try-mcp-with-curl) or connect a Streamable HTTP client to `https://sco-mcp.developer.iris-cloud.app/rush/mcp` and ask “Which lot of PART004 can I ship from LOC-WARE-001?” The `next_lot` tool returns **93 units expiring January 4, 2027**. [Check the same result via REST](https://sco-mcp.developer.iris-cloud.app/rush/api/next_lot?product=PART004&location=LOC-WARE-001).
 
-1. Open Warehouse dispatch and check the snapshot date and late order count.
-2. Read **Do this first** and review the 410 units of PART010 expiring December 12.
-3. Enter `PART004` and select **Find next lot**. Pick the 93 units expiring January 4.
-4. Call North Pole Confections about upcoming deliveries. Only 55.6% arrived on time.
-5. Check the [seven-day forecast](#humidity-data-integration) for the December 14 humidity peak (89%) and match it to the open dry storage Issue. Start inspections at the receiving dock, where humidity exceeded 75% on eight of the previous 21 days.
-6. Ask your MCP client “What should I do first, and which lot of PART004 can I ship?”
+**Try the interactive dashboard locally.** Use the [GitHub main checkout](https://github.com/Xuefeng-Zhu/sco-mcp#clean-install) for features added after IPM 1.1.0. Run `./setup.sh`, then [record the December 14 inspection](https://github.com/Xuefeng-Zhu/sco-mcp#native-deepsee-dashboard-and-inspections). Refresh DeepSee. Open alerts drop from three to two, while high-humidity days stay at three. Run `./setup.sh --live` to [drive SCO alerts with Open-Meteo](https://github.com/Xuefeng-Zhu/sco-mcp#open-meteo) in a separate database.
 
-> **Sam** Which lot should I pick for PART004 at LOC-WARE-001?  
-> **Assistant** Pick 93 units from lot `7c6c1fec-05e8-4c04-864c-c1be8d6d942e`. It expires January 4. The January 1 lot has exactly 21 days left and misses the cutoff.  
+[Try the API](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) · [Tableau supplier report](https://public.tableau.com/app/profile/frank.zhu7691/viz/SCOMCPSamsMondaySupplierCallList/Dashboard1) · [Clean install](#clean-install) · [Bonus Table](#bonus-table)
+
+### Try MCP with curl
+
+Run this read-only request in a shell to call one of the eight hosted tools. Look for `result.structuredContent.lot` in the response.
+
+```sh
+curl -fsS https://sco-mcp.developer.iris-cloud.app/rush/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"next_lot","arguments":{"product":"PART004","location":"LOC-WARE-001"}}}'
+```
+
+The January 1 lot has exactly 21 days left on the December 11 snapshot. The rule requires more than 21 days, so the January 4 lot is the first eligible one.
+
 > **Sam** Who delivers late most often?  
 > **Assistant** North Pole Confections has the lowest on-time rate, 169 of 304 receipts (55.6%).  
 > **Sam** When should I check dry storage?  
@@ -85,6 +96,8 @@ The root [`Dockerfile`](Dockerfile) builds one self-contained SCO image for [Dev
 The image replaces the starter account passwords with random values at build time. To check it locally, run `docker compose -f devcloud/compose.yaml up --build -d` and follow the init instructions in [devcloud/compose.yaml](devcloud/compose.yaml). Run the login checks in `tests/test_api.py` against the local [Compose stack](compose.yaml) only.
 
 ## Client configuration
+
+Connect locally over Streamable HTTP at `http://127.0.0.1:8000/mcp` or use the hosted endpoint in the [judge guide](#three-minute-guide-for-judges).
 
 For local clients, use the absolute clone path. The stdio examples launch the server inside the running container with no host Python dependencies. Docker must be on the desktop client's PATH. Replace `/absolute/holiday-rush` in the example.
 
