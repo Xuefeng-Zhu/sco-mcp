@@ -47,10 +47,13 @@ ClassMethod DoThisFirst() As %Status
 /// Add eligible PART001 packs at LOC-WARE-001. Compare whole orders through next Monday against stock alone. Supplier alternatives each start at zero extra packs. No writes.
 /// @query {"name":"extra_packs","required":false,"schema":{"type":"integer","minimum":0,"maximum":99999,"default":0},"example":20,"description":"Additional usable 12-count candy cane packs."}
 /// @query {"name":"basis","required":false,"schema":{"type":"string","enum":["committed","requested"],"default":"committed"},"example":"committed","description":"Ship date used to select and sort orders."}
+/// @query {"name":"strategy","required":false,"schema":{"type":"string","enum":["priority","same_day","most_orders"],"default":"priority"},"description":"Date and ID, smaller candy needs within a date, or maximum count after protecting stock-only orders."}
+/// @query {"name":"hold_lot","required":false,"schema":{"type":"string","default":""},"description":"Optional eligible PART004 lot ID from eligible_lots. Simulate an inspection hold."}
 ClassMethod SimulateReplenishment() As %Status
 {
     set basis=$get(%request.Data("basis",1),"committed"),packs=$get(%request.Data("extra_packs",1),"0")
-    quit ..Send(##class(Rush.Service).Query("simulate_replenishment",^Rush("today"),^Rush("limit"),"","","",0,basis,packs))
+    set strategy=$get(%request.Data("strategy",1),"priority"),hold=$get(%request.Data("hold_lot",1))
+    quit ..Send(##class(Rush.Service).Query("simulate_replenishment",^Rush("today"),^Rush("limit"),"","","",0,basis,packs,strategy,hold))
 }
 
 /// Pick the next eligible lot

@@ -49,9 +49,11 @@ async def supplier_on_time() -> dict[str, object]:
 
 @server.tool(annotations=read)
 async def simulate_replenishment(extra_packs: Annotated[int, Field(strict=True, ge=0, le=99999)] = 0,
-                                 basis: Literal["committed", "requested"] = "committed") -> dict[str, object]:
-    """Compare Monday readiness with extra PART001 candy cane packs. Rank inbound calls against stock alone."""
-    return await request("simulate_replenishment", extra_packs=extra_packs, basis=basis)
+                                 basis: Literal["committed", "requested"] = "committed",
+                                 strategy: Literal["priority","same_day","most_orders"] = "priority",
+                                 hold_lot: str = "") -> dict[str, object]:
+    """Compare Monday readiness with extra PART001 candy cane packs. Alternatives protect stock-only orders. Optionally hold a PART004 ID from eligible_lots."""
+    return await request("simulate_replenishment", extra_packs=extra_packs, basis=basis, strategy=strategy, hold_lot=hold_lot)
 
 
 @server.tool(annotations=read)

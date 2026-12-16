@@ -96,6 +96,56 @@ details code{font-size:12px}
 #rescue[aria-busy=true] .planbody{opacity:.6}
 #planError{color:var(--rust);padding:0 24px}
 #reset{margin-top:8px}
+#ask{background:var(--ink);color:white;margin-bottom:16px;padding:20px 24px}
+#ask h1{font-size:28px;letter-spacing:-.7px}
+#ask small,#ask .eyebrow{color:#b9dfd6}
+#questions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#questions button{font-size:14px;padding:9px 12px;background:#215853;color:white;border:1px solid #6e9b96}
+#questions button:hover,#questions button[aria-pressed=true]{background:var(--mint);color:var(--ink)}
+#answer{font-size:18px;color:white;overflow-wrap:anywhere;margin-top:14px}
+#evidence{font-size:14px;overflow-wrap:anywhere;color:#bbefc2}
+#ask pre{background:#0e302e;color:white;white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto;padding:10px;border-radius:6px}
+#ask a{color:#bbefc2}
+#ask .planhead{padding:0;border:0}
+#ask #wire{display:block;max-width:100%;margin-top:10px}
+#ask [hidden]{display:none!important}
+#lotPicker{margin-top:18px;padding:16px 24px}
+#lotPicker form{margin-top:8px}
+#lotPicker label{display:block}
+#planTools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #dce9e5;padding:13px 24px}
+#planTools button{font-size:14px;padding:8px 12px}
+#planTools button:disabled{opacity:.55;cursor:wait}
+#receipt{display:flex;gap:6px}
+#policies{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 8px}
+#policies button{padding:10px 6px;text-align:left;font-size:13px;background:#eef5f3;border:1px solid transparent}
+#policies button[aria-pressed=true]{border-color:#247569;background:#d3f2e4}
+#policies b{display:block;font-size:20px}
+#trade,#holdImpact{font-size:14px;margin:6px 0}
+#holdImpact:not(:empty){color:var(--rust);font-weight:600}
+#holdPanel{border-top:1px solid #dce9e5;margin-top:14px;padding-top:12px}
+#holdPanel label{font-weight:bold;font-size:15px}
+select{width:100%;max-width:100%;color:var(--ink);border-radius:6px;border:1px solid #9cbab2;font:inherit;font-size:14px;padding:9px 6px;background:#fff;margin-top:6px}
+#riskPrompt{font-size:13px;margin:6px 0}
+#outlookStrip{padding:14px 24px;border-top:1px solid #dce9e5}
+#horizon{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+#horizon div{background:#f2f7f5;border-radius:6px;padding:9px 12px;font-size:14px}
+#horizon strong{display:block}
+#horizon .gap{background:#fff0e5;color:#8a3117}
+#moves{overflow-wrap:anywhere;max-height:175px;overflow:auto}
+#moves code{display:block}
+#moves small{margin:4px 0}
+#sensitivity{font-size:14px;margin-top:8px}
+#planTools a,#riskPrompt a{color:inherit}
+@media(max-width:650px){
+#horizon{grid-template-columns:repeat(2,1fr)}
+#ask,#lotPicker,#planTools,#outlookStrip{padding:14px}
+#ask h1{font-size:24px}
+#questions{display:grid;grid-template-columns:1fr 1fr}
+#questions button{text-align:left;padding:8px}
+#ask #answer{font-size:16px}
+#policies button{font-size:12px}
+#planTools{display:grid}
+}
 footer{margin:16px 0;text-align:center}
 @media(max-width:850px){
 #callPanel{border-left:none;border-top:1px solid #dce9e5;padding:14px 0 0}
@@ -116,11 +166,18 @@ meter{width:20%}input,button{padding:10px}input{width:120px}
 <path stroke="#bbefc2" stroke-width="2" fill="none" d="M1 10 17 19 33 10M17 19V36M9 5 25 14V22"/>
 </svg><b>CrunchCo</b></div><a href="api/docs">API docs</a><div id="date">Loading snapshot...</div></header>
 <p id="priority"><b>Do this first:</b> <span>Checking priorities...</span></p>
-<section>
-<div><h1>Warehouse dispatch</h1>
-<form><input aria-label="Product ID" value="PART004" required maxlength="64"><button>Find next lot</button></form></div>
-<output aria-live="polite">Checking stock...</output>
-</section>
+<article id="ask">
+<div class="planhead"><h1>Ask SCO MCP</h1><small>Preset questions · Live read-only tool calls</small></div>
+<div id="questions" role="group" aria-label="Ask SCO MCP">
+<button data-ask="call">Who should I call?</button>
+<button data-ask="packs">What if I get 20 packs?</button>
+<button data-ask="lot">Which lot ships Monday?</button>
+<button data-ask="hold">What if I hold gingerbread?</button>
+</div>
+<p id="answer" role="status">Choose a question. The answer uses the snapshot and leaves your plan unchanged.</p>
+<div id="evidence"></div>
+<details id="wire" hidden><summary>Inspect MCP request and response</summary><pre id="rpc"></pre></details>
+</article>
 <p id="message" role="alert"></p>
 <article id="rescue" aria-labelledby="rescueTitle">
 <div class="planhead">
@@ -139,13 +196,22 @@ meter{width:20%}input,button{padding:10px}input{width:120px}
 <div class="scenario">Extra packs
 <div id="packs" class="choice" role="group" aria-label="Extra candy cane packs">
 <button data-packs="0" aria-pressed="true">0</button>
+<button data-packs="5">+5</button><button data-packs="6">+6</button>
 <button data-packs="20" aria-pressed="false">+20</button>
 <button data-packs="50" aria-pressed="false">+50</button>
 <button data-packs="63" aria-pressed="false">+63</button>
 </div></div>
 <small id="impact" aria-live="polite"></small>
+<div id="policies" role="group" aria-label="Order allocation strategy">
+<button data-strategy="priority" aria-pressed="true">Date &amp; ID<b>—</b></button>
+<button data-strategy="same_day" aria-pressed="false">Small by date<b>—</b></button>
+<button data-strategy="most_orders" aria-pressed="false">Max protected<b>—</b></button>
+</div>
+<p id="trade"></p>
+<small id="rule"></small>
+<details><summary>Which orders change?</summary><div id="moves"></div></details>
 <details><summary>Check individual orders</summary>
-<small>Remaining lines only, earliest ship date then order ID. Orders that cannot be filled in full use no stock. Each shortage is measured at that order’s turn.</small>
+<small>Remaining lines only, using the selected rule. Orders that cannot be filled in full use no stock. Each shortage is measured at that order’s turn.</small>
 <div id="orders"></div></details>
 </div>
 <div id="callPanel">
@@ -155,9 +221,31 @@ meter{width:20%}input,button{padding:10px}input{width:120px}
 <details><summary>Compare incoming shipments</summary>
 <small>Best shipment per supplier against stock alone. Ties favor earlier commitments. These alternatives overlap. Confirm arrival and shelf life before allocating stock.</small>
 <div id="alternatives"></div></details>
+<div id="holdPanel">
+<label for="hold">Inspection hold · Gingerbread</label>
+<small id="riskPrompt">Check storage before placing a hold. Weather alone does not establish damage.</small>
+<select id="hold"><option value="">No lot on hold</option></select>
+<p id="holdImpact" role="status"></p>
+<small id="cookieStock"></small>
 </div>
+</div>
+</div>
+<div id="outlookStrip">
+<h2>Four-day shortage outlook</h2>
+<small>Each date starts from the snapshot with your changes. Demand accumulates through that day. No other arrivals assumed.</small>
+<div id="horizon"></div>
+<details><summary>What if the first truck slips?</summary><div id="sensitivity"></div></details>
+</div>
+<div id="planTools">
+<small>Simulation only · No stock moves or supplier messages</small>
+<div id="receipt"><button id="download" disabled>Download decision JSON</button><button id="clear">Reset plan</button></div>
 </div>
 </article>
+<section id="lotPicker">
+<div><h2>Find a shippable lot</h2><small style="color:#b9dfd6">Snapshot date · Over 21 days of shelf life</small>
+<form><input aria-label="Product ID" value="PART004" required maxlength="64"><button>Find next lot</button></form></div>
+<output aria-live="polite">Checking stock...</output>
+</section>
 <div class="stats">
 <div><b id="soon">--</b> expiring soon<small id="stock"></small></div>
 <div><b id="late">--</b> late orders<small id="fulfillment">Past committed delivery and still active</small></div>
@@ -222,17 +310,18 @@ async function pick(e) {
 el('form').onsubmit=pick
 pick()
 function renderPlan(r) {
+  renderExtra(r)
   const title = el('#counts')
   el('#deadline').textContent = 'Through '+r.ship_by+' · '+r.location
   title.textContent = r.ready+' of '+r.orders+' orders ready · '
   add(title,r.blocked?'em':'span',r.blocked+' blocked')
   const total = r.orders || 1
-  el('#capacity span').style.width = (100*(r.orders-r.baseline_blocked)/total)+'%'
+  el('#capacity span').style.width = (100*(Math.min(r.ready,r.orders-r.baseline_blocked))/total)+'%'
   el('#capacity span+span').style.width = (100*Math.max(0,r.additional_ready)/total)+'%'
   el('#balance').textContent = 'Candy canes ('+r.product+') · '+r.available+' eligible packs on hand · '+r.demand+' needed'
   el('#impact').textContent = r.extra_packs
-    ? 'Simulation · '+r.additional_ready+' more orders ready · '+r.remaining_gap+' packs short'
-    : 'Stock only · '+r.gap+' packs short · Try adding packs above'
+    ? 'Simulation · '+r.additional_ready+' net orders · Candy canes: '+r.remaining_gap+' packs short'
+    : 'Stock only · '+r.gap+' candy packs short · Try +5, then +6'
   const orders=el('#orders')
   orders.replaceChildren()
   for (const [state,items] of [['Still blocked',r.blocked_orders],['Now ready',r.unlocked]]) {
@@ -248,45 +337,172 @@ function renderPlan(r) {
   el('#shipment').textContent=first
     ? 'Due '+first.due+'. Confirm at least '+r.gap+' usable packs by Monday. The full shipment could unlock '+first.additional_ready+' orders.'
     : 'No single incoming shipment adds ready orders.'
+  if (first) add(el('#shipment'),'small',callFacts(first)+'. Confirm ETA with carrier.')
   const alternatives=el('#alternatives')
   alternatives.replaceChildren()
   for (const c of r.calls) {
     const line=add(alternatives,'p',c.name+' · '+c.packs+' packs')
     add(line,'small','Due '+c.due+' · Up to '+c.additional_ready+' more orders ready')
+    add(line,'small',callFacts(c))
     add(line,'code',c.shipment)
   }
 }
-let basis='committed', packs=0, revision=0
+const rules={
+  priority:'Process every order by ship date, then ID. Earlier orders can take stock from later ones.',
+  same_day:'Protect stock-only orders. For each date, try smaller candy requirements first.',
+  most_orders:'Keep all orders ready on stock alone. Fit as many others as possible across dates. Earlier promises may wait.'
+}
+const callFacts=c=>[
+  c.overdue_days?c.overdue_days+' days overdue at snapshot':'Due '+c.due,
+  c.distance_km!=null?c.distance_km+' km straight-line from last position':'Position unknown',
+  c.on_time_pct!=null?c.on_time_pct+'% on time historically':'No receipt history'
+].join(' · ')
+function renderExtra(r) {
+  const choice=r.comparison.find(c=>c.strategy===r.strategy)
+  for (const c of r.comparison) el('[data-strategy="'+c.strategy+'"] b').textContent=c.ready+' ready'
+  el('#trade').textContent=r.strategy==='priority'
+    ? r.unlocked.length+' gained · '+r.newly_blocked.length+' displaced vs stock only'
+    : choice.gained.length+' gained · '+choice.displaced.length+' displaced vs Date & ID'
+  el('#rule').textContent=rules[r.strategy]
+  if (r.strategy==='priority' && (r.hold_lot || r.extra_packs)) {
+    const protectedCount=r.orders-r.baseline_blocked
+    add(el('#rule'),'span',' Both alternatives protect the '+protectedCount+' orders ready before replenishment.')
+  }
+  const moves=el('#moves')
+  moves.replaceChildren()
+  for (const [label,ids] of [['Gained vs Date & ID',choice.gained],['Displaced vs Date & ID',choice.displaced],
+          ['Displaced vs stock only',r.newly_blocked],['Lost to hold',r.lost_to_hold],['Gained after hold',r.gained_after_hold]]) {
+    if (!ids.length) continue
+    add(moves,'small',label)
+    for (const id of ids) add(moves,'code',id)
+  }
+  if (!moves.childElementCount) add(moves,'small','No swaps or hold effects. See individual orders for pack gains.')
+  const select=el('#hold')
+  select.replaceChildren(new Option('No lot on hold',''))
+  for (const lot of r.eligible_lots) select.add(new Option(lot.packs+' packs · Expires '+lot.expiry+' · '+lot.id.slice(0,8),lot.id))
+  select.value=r.hold_lot
+  el('#cookieStock').textContent=r.gingerbread_available+' eligible gingerbread packs after holds'
+  el('#holdImpact').textContent=r.hold_lot
+    ? r.ready_without_hold+' ready without hold → '+r.ready+' with hold · '+r.lost_to_hold.length+' lost, '+r.gained_after_hold.length+' gained' : ''
+  const strip=el('#horizon')
+  strip.replaceChildren()
+  for (const d of r.outlook) {
+    const gaps=Object.entries(d.shortages)
+    const cell=add(strip,'div','',gaps.length?'gap':'')
+    add(cell,'strong',d.day.slice(5)+' · '+d.orders+' orders')
+    if (!gaps.length) add(cell,'span','All covered')
+    for (const [id,n] of gaps) add(cell,'p',n+' short · '+({PART001:'Candy canes',PART004:'Gingerbread'}[id]||id))
+  }
+  const slip=el('#sensitivity')
+  slip.replaceChildren()
+  if (r.calls.length) {
+    add(slip,'p',r.calls[0].name+' · Full load Monday vs no receipt during the delay. Same hold and rule, no extra packs. Each day counts orders again if still affected.')
+    for (const d of r.delay_impact) add(slip,'p','+'+d.days+'d · '+d.orders_at_risk+' fewer ready on '+d.through+' · '+d.order_days+' cumulative order-days')
+  } else add(slip,'p','No qualifying shipment to compare.')
+}
+let basis='committed', packs=0, revision=0, strategy='priority', hold='', current, weather
+const controls=document.querySelectorAll('[data-basis],[data-packs],[data-strategy]')
 async function loadPlan() {
   const ticket=++revision
   const panel=el('#rescue')
   panel.setAttribute('aria-busy','true')
   el('#planError').textContent=''
-  for (const b of panel.querySelectorAll('button')) {
-    b.setAttribute('aria-pressed',String(b.dataset.basis===basis || Number(b.dataset.packs)===packs))
+  el('#download').disabled=true
+  for (const b of controls) {
+    b.setAttribute('aria-pressed',String(b.dataset.basis===basis || Number(b.dataset.packs)===packs || b.dataset.strategy===strategy))
   }
   try {
-    const r=await get('simulate_replenishment?basis='+basis+'&extra_packs='+packs)
+    const query=new URLSearchParams({basis,extra_packs:packs,strategy,hold_lot:hold})
+    const r=await get('simulate_replenishment?'+query)
     if (ticket!==revision) return
     renderPlan(r)
+    current=r
+    el('#download').disabled=false
   } catch {
     if (ticket!==revision) return
-    el('#planError').textContent='Plan unavailable. Select a date or pack count to retry.'
+    el('#planError').textContent='Plan unavailable. Reset or change a setting to retry.'
     el('#counts').textContent='No current result'
-    for (const id of ['balance','impact','orders','call','shipment','alternatives','deadline']) el('#'+id).replaceChildren()
+    for (const id of ['balance','impact','orders','call','shipment','alternatives','deadline','horizon','sensitivity','moves','trade','rule','cookieStock','holdImpact']) el('#'+id).replaceChildren()
     for (const bar of document.querySelectorAll('#capacity span')) bar.style.width='0'
+    for (const b of document.querySelectorAll('#policies b')) b.textContent='—'
   } finally {
     if (ticket===revision) panel.setAttribute('aria-busy','false')
   }
 }
-for (const button of document.querySelectorAll('#rescue button')) {
+for (const button of controls) {
   button.onclick=()=>{
     if (button.dataset.basis) basis=button.dataset.basis
+    else if (button.dataset.strategy) strategy=button.dataset.strategy
     else packs=Number(button.dataset.packs)
     loadPlan()
   }
 }
+el('#hold').onchange=e=>{hold=e.target.value; loadPlan()}
+el('#clear').onclick=()=>{basis='committed'; packs=0; strategy='priority'; hold=''; el('#hold').value=''; loadPlan()}
+el('#download').onclick=()=>{
+  const {today,basis,extra_packs,strategy,hold_lot}=current
+  const receipt={simulation:true,snapshot:today,exported_at:new Date().toISOString(),
+    tool:'simulate_replenishment',arguments:{basis,extra_packs,strategy,hold_lot},
+    rule:rules[strategy],weather_context:weather||null,
+    assumptions:'Independent daily snapshots. Holds are manual. Call and delay estimates exclude extra packs. No writes.',
+    result:current}
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}))
+  a.download='monday-'+today+'-'+strategy+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
 loadPlan()
+
+// Presets are independent reads. The order planner keeps its own scenario.
+let question=0
+async function ask(key) {
+  const id=++question
+  for (const b of document.querySelectorAll('[data-ask]')) b.setAttribute('aria-pressed',String(b.dataset.ask===key))
+  const answer=el('#answer'), evidence=el('#evidence')
+  answer.textContent='Calling SCO…'
+  evidence.textContent=''
+  el('#wire').hidden=true
+  el('#wire').open=false
+  try {
+    const context=current||await get('simulate_replenishment')
+    const name=key==='lot'?'next_lot':'simulate_replenishment'
+    if (key==='hold' && !context.eligible_lots.length) throw Error('No eligible gingerbread lot to hold.')
+    const args={
+      call:{},packs:{extra_packs:20,strategy:'most_orders'},
+      lot:{today:context.ship_by,product:'PART004',location:context.location},
+      hold:{extra_packs:50,hold_lot:context.eligible_lots[0]?.id}
+    }[key]
+    const request={jsonrpc:'2.0',id,method:'tools/call',params:{name,arguments:args}}
+    const res=await fetch('mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify(request)})
+    const response=await res.json()
+    if (id!==question) return
+    el('#rpc').textContent=JSON.stringify({request,response},null,2)
+    el('#wire').hidden=false
+    const r=response.result?.structuredContent
+    if (!res.ok || response.id!==id || !r || response.result.isError) throw Error('Tool call failed. Inspect the response or retry.')
+    if (key==='lot') {
+      answer.textContent=r.lot?r.lot.quantity+' units of gingerbread · Expires '+r.lot.expiry:'No shippable gingerbread lot.'
+      evidence.textContent=r.today+' · Expires after '+r.excluded_through+' · '+(r.lot?.id||context.location)
+    } else if (key==='call') {
+      const first=r.calls[0]
+      answer.textContent=first?'Call '+first.name+' to confirm '+first.packs+' packs.':'No inbound call recommended.'
+      evidence.textContent=first?first.additional_ready+' orders at stake · '+callFacts(first):r.ready+' orders ready'
+    } else if (key==='packs') {
+      const best=r.comparison.find(c=>c.strategy==='most_orders')
+      answer.textContent='With 20 extra packs, Max protected fills '+r.ready+' of '+r.orders+'. Date & ID fills '+r.comparison[0].ready+'.'
+      evidence.textContent=best.gained.length+' orders gained · '+best.displaced.length+' displaced · Check the trade-off below before switching.'
+    } else {
+      const lot=r.eligible_lots.find(l=>l.id===r.hold_lot)
+      answer.textContent='With 50 extra candy packs, holding '+lot.packs+' gingerbread packs changes readiness from '+r.ready_without_hold+' to '+r.ready+'.'
+      evidence.textContent='Manual scenario · Lot expiring '+lot.expiry+' · '+r.blocked+' orders blocked · No inventory changed'
+    }
+    add(evidence,'small','MCP · '+name+' · Committed dates · Independent of the plan below')
+  } catch (error) {
+    if (id===question) answer.textContent='Unable to run this question. '+error.message
+  }
+}
+for (const b of document.querySelectorAll('[data-ask]')) b.onclick=()=>ask(b.dataset.ask)
 function inspection(row, issue) {
   const start = add(row,'button','Record inspection','inspect')
   start.onclick = () => {
@@ -393,6 +609,9 @@ const views = {
     }
   },
   humidity_risk(r) {
+    const peak=r.forecast.reduce((a,b)=>a.humidity>=b.humidity?a:b)
+    weather={peak,threshold:r.threshold,source:r.integration.source}
+    el('#riskPrompt').textContent=(weather.source==='simulated'?'Simulated':'Open-Meteo')+' forecast peak '+peak.humidity+'% on '+peak.day+' · Check storage. A forecast alone does not establish damage.'
     el('#high').textContent=r.high_days.reduce((n,d)=>n+d.value,0)
     el('#threshold').textContent='Above '+r.threshold+'% in the seven-day forecast'
     el('#site').textContent=r.forecast[0].location+' · '+r.integration.readings+' readings via SCO Data Integration'

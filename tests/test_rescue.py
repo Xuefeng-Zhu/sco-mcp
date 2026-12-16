@@ -92,3 +92,53 @@ class Rescue(unittest.TestCase):
         self.assertEqual((data["count"],data["fully_shipped"],data["partial"],data["unshipped"]),
                          (89,78,9,2))
         self.assertEqual(sum(data["by_status"].values()),data["count"])
+
+    def test_decision_scenarios(self):
+        for strategy,ready in zip(("priority","same_day","most_orders"), (119,121,122)):
+            plan = api("simulate_replenishment", extra_packs=6, strategy=strategy)
+            self.assertEqual(plan["ready"],ready)
+            self.assertEqual([r["ready"] for r in plan["comparison"]],[119,121,122])
+            if strategy != "priority":
+                self.assertFalse(plan["newly_blocked"])
+        trial = api("simulate_replenishment", extra_packs=20, strategy="most_orders")
+        delta = trial["comparison"][2]
+        self.assertEqual((trial["ready"],len(delta["gained"]),len(delta["displaced"])),(129,4,2))
+        self.assertEqual(trial["outlook"][-1]["shortages"], {"PART001":69,"PART004":15})
+
+    def test_inspection_hold(self):
+        base = api("simulate_replenishment", extra_packs=50)
+        for lot in base["eligible_lots"]:
+            result = api("simulate_replenishment", extra_packs=50, hold_lot=lot["id"])
+            self.assertEqual(result["ready_without_hold"],140)
+            self.assertEqual(result["gingerbread_available"],140-lot["packs"])
+            self.assertEqual(len(result["lost_to_hold"]),result["blocked"])
+            if lot["packs"]==50:
+                self.assertEqual(result["ready"],133)
+        self.assertEqual(api("simulate_replenishment", extra_packs=50),base)
+        for params in [{"strategy":"bad"},{"hold_lot":"missing"},{"hold_lot":" "},{"strategy":""}]:
+            with self.assertRaises(HTTPError) as exc:
+                api("simulate_replenishment",**params)
+            self.assertEqual(exc.exception.code,400)
+
+    def test_distance_and_slip(self):
+        from rescue import distance
+        for coordinate in [None, "400,1", "0,190", "bad", "nan,2"]:
+            self.assertIsNone(distance(coordinate,"0,0"))
+        trial = api("simulate_replenishment")
+        c = trial["calls"][0]
+        self.assertEqual((c["overdue_days"], c["distance_km"], c["on_time_pct"]),(2,55.5,67))
+        self.assertEqual([d["order_days"] for d in trial["delay_impact"]],[23,51,83])
+        self.assertEqual(trial["outlook"][-1]["shortages"], {"PART001":89,"PART004":15})
+
+    def test_joint_maximum_by_exhaustive_search(self):
+        from itertools import combinations
+        # One small candy request would consume all available gingerbread.
+        needs = [Counter(PART001=a,PART004=b) for a,b in [(1,4),(2,1),(2,1),(3,1),(4,0)]]
+        orders = [(str(i),"2026-12-14",row) for i,row in enumerate(needs)]
+        for candy in range(1,13):
+            for cookies in range(6):
+                stock = Counter(PART004=cookies)
+                capacity = stock + Counter(PART001=candy)
+                maximum = max(n for n in range(len(needs)+1) for group in combinations(needs,n)
+                              if not (sum(group,Counter())-capacity))
+                self.assertEqual(simulate(orders,stock,[],candy,"most_orders")["ready"],maximum)

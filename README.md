@@ -2,11 +2,19 @@
 
 ## TL;DR
 
-SCO MCP helps Sam decide which supplier to call, which lot to ship and when to inspect dry storage using InterSystems Supply Chain Orchestrator. On the December 11 snapshot, 23 of 140 orders due to ship by Monday are short of candy canes. [Try adding 50 packs](https://sco-mcp.developer.iris-cloud.app/rush/#rescue) to see which orders become ready. The demo needs no login. [Watch the walkthrough](https://youtu.be/kRwZiHrUXfs) or run `./setup.sh` from a clean clone on x86-64 Linux with Docker Compose v2.
+On December 11, Sam is **50 candy cane packs short** for Monday. A delivery could bring all 140 orders within reach. If Sam also holds the first eligible gingerbread lot for inspection, only **133** are ready. [Ask SCO MCP in your browser](https://sco-mcp.developer.iris-cloud.app/rush/#ask) to see the evidence from InterSystems Supply Chain Orchestrator. No login or chat client required.
+
+[Try the plan](https://sco-mcp.developer.iris-cloud.app/rush/#rescue) · [Watch the original walkthrough](https://youtu.be/kRwZiHrUXfs) · [Run from GitHub](#clean-install) with `./setup.sh` on x86-64 Linux and Docker Compose v2.
 
 ## Three-minute guide for judges
 
-Open [Monday Rescue Plan](https://sco-mcp.developer.iris-cloud.app/rush/#rescue). Sam has 70 eligible packs and needs 120. Choose **+20** to move from 117 to 127 ready orders. Choose **+50** to fill all 140. Keep **+50** and switch to **Requested ship date**. Six orders still need stock. **+63** clears the gap. Open **Check individual orders** to see the order IDs and missing parts.
+**First 30 seconds · Ask a question.** Choose **Who should I call?** in [Ask SCO MCP](https://sco-mcp.developer.iris-cloud.app/rush/#ask). Cocoa Ridge has 440 packs in transit and 23 orders at stake. Expand **Inspect MCP request and response** for the actual JSON-RPC exchange with `/rush/mcp`. Each preset calls a read-only tool and leaves the planner alone. **Which lot ships Monday?** returns 50 units expiring January 14. The lot with 93 units expiring January 4 passes on December 11 but has exactly 21 days left on Monday, one day too few.
+
+**Next minute · Choose who ships.** In [Monday Rescue Plan](https://sco-mcp.developer.iris-cloud.app/rush/#rescue), keep **Committed ship date**. Sam has 70 packs and needs 120. Try **+5** then **+6**. Date & ID drops from 120 to 119 ready because the earlier orders consume a different mix of stock. At **+6**, Small by date fills **121** and Max protected fills **122**. Choose **+20** and **Max protected**. Open **Which orders change?** to see why four gains and two displacements mean just two more ready than Date & ID (129 vs 127).
+
+**Next 30 seconds · Combine risks.** Select **Date & ID**, **+50**, then hold the **50-pack** gingerbread lot expiring January 14. Readiness falls from **140 to 133**. Weather prompts an inspection. Only the operator chooses the hold. **Download decision JSON** saves the assumptions, tool arguments, order IDs and four-day outlook. **Reset plan** returns to stock alone. Expand **What if the first truck slips?** to compare one, two and three days of delay.
+
+**Final minute · Verify SCO.**
 
 1. **Native SCO dashboard.** [View DeepSee](https://sco-mcp.developer.iris-cloud.app/rush/deepsee.png). **Monday blocked** points to Cocoa Ridge Chocolatiers. Its 440-pack shipment was due December 9. North Pole Confections has the lowest historical on-time rate (55.6%). The two panels answer different questions.
 2. **Live weather.** [Compare the forecasts](https://sco-mcp.developer.iris-cloud.app/rush/?live=true) under **Warehouse humidity**. The simulation peaks at **89% on December 14**. Open-Meteo shows seven daily outdoor humidity peaks for Harrisburg, PA, starting today. Its values change while the snapshot keeps its three alerts.
@@ -47,10 +55,26 @@ The [planner](src/rescue.py) simulates which orders Sam can pack at `LOC-WARE-00
 | Requested by customers | 149 | 133 | 29 | 18 | 6 | 0 |
 
 1. Subtract shipped quantities per sales order line. Expand the remaining open and partially shipped baskets using the single-level bill of materials.
-2. Count positive stock with more than 21 days of shelf life on Monday. Process orders by ship date, then order ID. Reserve components in memory only for complete orders. A skipped order consumes nothing. Its shortage reflects stock at its turn.
+2. Count positive stock with more than 21 days of shelf life on Monday, excluding any selected hold. By default, process orders by ship date, then order ID. Reserve components in memory only for complete orders. A skipped order consumes nothing. Its shortage reflects stock at its turn.
 3. Compare each undelivered candy cane shipment due by Monday against the same starting stock. Rank by extra whole orders ready, then earliest commitment and shipment ID. Show one shipment per supplier. Several alternatives cover the same orders, so their benefits cannot be added.
 
 Sam should confirm whether at least 50 usable packs can arrive from Cocoa Ridge by Monday. The simulation assumes additional packs pass inspection and are available before packing. It excludes unconfirmed receipts, transport time and labor limits. It never places a purchase order, changes inventory or promises delivery. [Independent CSV checks](tests/test_rescue.py) verify all eight scenarios.
+
+### Allocation, holds and shipment delays
+
+| Rule | Stock already sufficient for an order | How the remaining orders compete | +6 ready |
+|---|---|---|---:|
+| Date & ID (`priority`, default) | Recalculate the whole queue | Ship date then ID | 119 |
+| Small by date (`same_day`) | Keep every stock-only allocation | Ship date, candy packs needed, ID | 121 |
+| Max protected (`most_orders`) | Keep every stock-only allocation | Maximize the number of complete orders across dates | 122 |
+
+The protected rules start from Date & ID with the same hold and zero added packs. With only candy constrained, the maximum follows from taking the smallest remaining requirements first. When multiple parts are scarce, dynamic programming retains the best order set for each combination of quantities used. Equal counts favor the earlier queue positions (candy needs, date, ID). This exact search targets the small contest dataset. Its cost grows with the number of scarce components and quantities. Preserving promises can cost capacity. At +50 with the 50-pack hold, both protected rules keep 129 orders ready. Date & ID reaches 133 by displacing three previously ready orders.
+
+[Compare +20 via REST](https://sco-mcp.developer.iris-cloud.app/rush/api/simulate_replenishment?extra_packs=20&strategy=most_orders). The `comparison` lists gains and displacements against Date & ID with the same stock. The `unlocked` and `newly_blocked` lists compare with stock alone. To test a hold, pass a full ID from `eligible_lots` as `hold_lot`. The hold excludes one eligible PART004 lot in memory. The response compares it with the same delivery and rule without a hold. A forecast never removes stock. A downloaded receipt includes order IDs, so keep it with the dispatch team.
+
+**Carrier context.** Cocoa Ridge's last reported position is 55.5 km from the warehouse in a straight line. At the snapshot it is two days overdue with 67% historical on-time delivery. These facts inform the call. They neither predict an ETA nor change the ranking. The first call and delay estimates compare a full shipment with zero extra packs, independently of the selected replenishment.
+
+**Four-day outlook.** Each day is an independent stress test of all remaining orders through that date, with shelf life checked again that day. The selected packs count once per scenario. No other deliveries are assumed. Without replenishment, Thursday needs 89 more candy packs and 15 gingerbread packs. A truck slipping from Monday to Thursday would leave 23, 28 and 32 fewer orders ready on the first three days. That adds up to 83 order-days of delay. An order can appear on several days.
 
 ![CrunchCo warehouse dispatch with Monday order readiness, first supplier call and humidity inspection](docs/dashboard.jpg)
 
@@ -96,7 +120,7 @@ The [native dashboard](src/Rush/Dispatch.cls) loads in the SC namespace when IPM
 
 [Find the next lot for PART004](https://sco-mcp.developer.iris-cloud.app/rush/api/next_lot?product=PART004&location=LOC-WARE-001) without signing in. The December 11 snapshot returns 93 units expiring January 4, 2027.
 
-To try the nine read-only tools, connect an MCP client using Streamable HTTP to `https://sco-mcp.developer.iris-cloud.app/rush/mcp`. The [OpenAPI document](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json) is generated from the installed REST routes. The local specification includes Basic authentication, Issue creation and inspection closure. On Developer Cloud, reads work without credentials. Both `POST /rush/api/create_issue` and `POST /rush/api/close_issue` return 403 and are absent from public OpenAPI and MCP discovery.
+[Ask four preset questions](https://sco-mcp.developer.iris-cloud.app/rush/#ask) in a browser. To try all nine read-only tools, connect an MCP client using Streamable HTTP to `https://sco-mcp.developer.iris-cloud.app/rush/mcp`. The [OpenAPI document](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json) is generated from the installed REST routes. The local specification includes Basic authentication, Issue creation and inspection closure. On Developer Cloud, reads work without credentials. Both `POST /rush/api/create_issue` and `POST /rush/api/close_issue` return 403 and are absent from public OpenAPI and MCP discovery.
 
 The root [`Dockerfile`](Dockerfile) builds one self-contained SCO image for [Developer Cloud](https://cloud.sandbox.developer.intersystems.com/). At build time it installs the IPM module in SC, imports the pinned organizer CSVs, builds the cubes and installs the [SCO Data Integration pipeline](#humidity-data-integration). The humidity series is computed in-process (`WEATHER_URL=builtin`), so there is no weather container. Local Docker Compose setup above does not use this file.
 
@@ -153,7 +177,7 @@ Each of the nine read tools maps directly to `GET /rush/api/{name}`. The Python 
 | Tool | Meaning |
 |---|---|
 | `do_this_first` | Up to three actions. Confirm the highest-impact shipment for committed orders, review the earliest lot expiring today through day 21, check peak humidity above threshold, then follow up the oldest late order. |
-| `simulate_replenishment` | [Monday Rescue Plan](#monday-rescue-plan). Optional `extra_packs` (integer 0–99999, default 0) and `basis` (`committed` by default or `requested`). Returns order IDs, shortages, net change and candidate shipments. |
+| `simulate_replenishment` | [Monday Rescue Plan](#monday-rescue-plan). Optional `extra_packs` (integer 0–99999, default 0), `basis` (`committed` or `requested`), `strategy` (`priority`, `same_day`, `most_orders`) and `hold_lot` (eligible gingerbread ID). Returns order changes, shortages, supplier context and delay scenarios. |
 | `supplier_on_time` | Worst first. One fact per supply shipment. A matching supplier and PO must exist via a shipment line. Only receipts through the snapshot with a commitment count. Arrival at or before committed arrival is on time. |
 | `next_lot` | Required `product`, optional `location` and `today` (YYYY-MM-DD). Positive quantity, known expiry strictly after calendar day 21. Sort by expiry timestamp then unique inventory uid. No match gives HTTP 200 with `lot: null`. |
 | `expiring_inventory` | Units expiring from today through day 21 inclusive divided by all positive units. Expired units shown separately. |

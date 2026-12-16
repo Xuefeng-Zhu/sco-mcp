@@ -25,7 +25,7 @@ ClassMethod KPI(weather As %Boolean) As %String
     quit result
 }
 
-ClassMethod Query(action As %String, today As %String, threshold As %Integer, product As %String = "", location As %String = "", description As %String = "", live As %Boolean = 0, basis As %String = "committed", packs As %String = "0") As %String [ Language = python ]
+ClassMethod Query(action As %String, today As %String, threshold As %Integer, product As %String = "", location As %String = "", description As %String = "", live As %Boolean = 0, basis As %String = "committed", packs As %String = "0", strategy As %String = "priority", hold As %String = "") As %String [ Language = python ]
 {
     import iris, json, uuid
     from datetime import date, timedelta
@@ -58,7 +58,14 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
         return json.dumps({"error":"Use YYYY-MM-DD"})
     def rescue(mode, extra):
         import runpy
-        return runpy.run_path("/rush/src/rescue.py")["plan"](rows, snapshot, mode, extra)
+        planner = runpy.run_path("/rush/src/rescue.py")
+        if strategy not in planner["STRATEGIES"]:
+            return {"error":"Use priority, same_day or most_orders"}
+        try:
+            return planner["plan"](rows, snapshot, mode, extra, strategy, hold,
+                                   supplier_rates() if action=="simulate_replenishment" else ())
+        except ValueError as exc:
+            return {"error":str(exc)}
     result = {"today":today}
     if action == "next_lot":
         if not product.strip():
@@ -82,7 +89,7 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
     elif action == "do_this_first":
         actions = []
         monday = rescue("committed", 0)
-        if monday["calls"]:
+        if monday.get("calls"):
             first = monday["calls"][0]
             actions.append(f"Call {first['name']} to confirm {first['packs']} packs of {monday['product']} ({first['additional_ready']} orders at stake)")
         # Stock inside the exclusion window needs review, never a shipping recommendation.

@@ -39,6 +39,12 @@ async def main():
                 assert result.structuredContent["blocked"] == 23
                 trial = await client.call_tool(tool.name, {"basis":"requested", "extra_packs":50})
                 assert trial.structuredContent["blocked"] == 6
+                lot = result.structuredContent["eligible_lots"][0]["id"]
+                for strategy,ready in zip(["priority","same_day","most_orders"],[119,121,122]):
+                    trial = await client.call_tool(tool.name, {"extra_packs":6,"strategy":strategy})
+                    assert trial.structuredContent["ready"] == ready
+                trial = await client.call_tool(tool.name, {"hold_lot":lot,"extra_packs":50})
+                assert trial.structuredContent["ready"] == 133
             if args.get("live"):
                 assert result.structuredContent["live"]["status"] == "ok"
                 assert len(result.structuredContent["live"]["forecast"]) == 7
