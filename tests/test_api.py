@@ -39,6 +39,14 @@ def api(action, **params):
 class TestWarehouse(unittest.TestCase):
     def test_docs(self):
         spec = api("openapi.json")
+        # Keep the host smoke test dependency-free. Run full OAS validation when installed.
+        try:
+            from openapi_spec_validator import validate
+        except ModuleNotFoundError as exc:
+            if exc.name != "openapi_spec_validator":
+                raise
+        else:
+            validate(spec)
         self.assertRegex(spec["openapi"], r"^3\.0\.\d+$")
         self.assertTrue(spec["info"]["version"] and spec["info"]["title"])
         self.assertEqual(spec["servers"][0]["url"], "/rush/api")
