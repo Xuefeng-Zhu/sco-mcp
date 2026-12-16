@@ -2,7 +2,16 @@
 
 **TL;DR** Run `./setup.sh` in a clean clone with Docker Compose v2. Open [Warehouse dispatch](http://localhost:52773/rush/) with `superuser` / `SYS`, or connect an MCP client to `http://127.0.0.1:8000/mcp`. Ask **“Which lot of PART004 can I ship today, and which supplier needs a call?”**
 
-One set of IRIS services drives the dashboard, authenticated REST API and seven read tools. An optional eighth tool opens an SCO Issue. The warehouse clock starts on December 11, 2026.
+Explore the same requests in [Swagger UI](http://localhost:52773/rush/api/docs) or download [openapi.json](http://localhost:52773/rush/api/openapi.json). The demo starts on December 11, 2026.
+
+## Sam's Monday in 3 minutes
+
+1. Open Warehouse dispatch and check the snapshot date and late order count.
+2. Read **Do this first** and review the 410 units of PART010 expiring December 12.
+3. Enter `PART004` and select **Find next lot**. Pick the 93 units expiring January 4.
+4. Call North Pole Confections about upcoming deliveries. Only 55.6% arrived on time.
+5. Check the December 14 humidity peak (89%) and match it to the open dry storage Issue.
+6. Ask your MCP client “What should I do first, and which lot of PART004 can I ship?”
 
 > **Sam** Which lot should I pick for PART004 at LOC-WARE-001?  
 > **Assistant** Pick 93 units from lot `7c6c1fec-05e8-4c04-864c-c1be8d6d942e`. It expires January 4. The January 1 lot has exactly 21 days left and misses the cutoff.  
@@ -17,7 +26,7 @@ One set of IRIS services drives the dashboard, authenticated REST API and seven 
 
 ## Clean install
 
-1. Use an x86-64 Linux Docker host with Compose v2, Bash, Git, curl, sha256sum or shasum, and internet access. Tested with 4 vCPUs and 16 GB RAM. Allow space for the SCO image and durable database. Ports 52773 and 8000 on loopback must be free. Python 3.9+ on the host is only needed for the API tests.
+1. Use an x86-64 Linux Docker host with Compose v2, Bash, Git, curl, sha256sum or shasum, and internet access. Tested with 4 vCPUs and 16 GB RAM. Allow space for the SCO image and durable database. Ports 52773 and 8000 on loopback must be free. Python 3.9+ on the host is only needed for the API tests. Install `openapi-spec-validator` in the test environment for full schema validation in addition to the built-in contract checks.
 2. Clone the repository and run setup.
 
    ```sh
@@ -78,10 +87,11 @@ Reload the client and check the tool list. For a local Python environment instal
 
 ## Tools and definitions
 
-Each read name maps directly to `GET /rush/api/{name}`. The Python adapter only handles transport. [Rush.API](src/Rush/API.cls) calls [Rush.Service](src/Rush/Service.cls) for the same results used in the page.
+Each of the eight read tools maps directly to `GET /rush/api/{name}`. The Python adapter only handles transport. [Rush.API](src/Rush/API.cls) calls [Rush.Service](src/Rush/Service.cls) for the same results used in the page.
 
 | Tool | Meaning |
 |---|---|
+| `do_this_first` | Take the first three available actions in order. Review the earliest positive lot expiring today through day 21, call the least punctual supplier with delays, check the highest humidity above threshold, then follow up the oldest late order. Break ties by ID, or by day then site for humidity. |
 | `supplier_on_time` | Worst first. One fact per supply shipment. A matching supplier and PO must exist via a shipment line. Only receipts through the snapshot with a commitment count. Arrival at or before committed arrival is on time. |
 | `next_lot` | Required `product`, optional `location` and `today` (YYYY-MM-DD). Positive quantity, known expiry strictly after calendar day 21. Sort by expiry timestamp then unique inventory uid. No match gives HTTP 200 with `lot: null`. |
 | `expiring_inventory` | Units expiring from today through day 21 inclusive divided by all positive units. Expired units shown separately. |
@@ -90,6 +100,8 @@ Each read name maps directly to `GET /rush/api/{name}`. The Python adapter only 
 | `humidity_risk` | Seven daily readings per warehouse and SCO high-day counts. |
 | `list_issues` | Open SCO Issues, newest first. |
 | `create_issue` **WRITE** | POST JSON such as `{"location":"LOC-WARE-001","description":"Inspect packaging"}`. Returns the new SCO uid. |
+
+Open [`/rush/api/docs`](http://localhost:52773/rush/api/docs) from **API docs** on the dashboard. Expand `GET /next_lot`, select **Try it out**, then **Execute** with the example values. Swagger UI 5.32.0 ships locally and uses the browser’s Basic login. [`/rush/api/openapi.json`](http://localhost:52773/rush/api/openapi.json) lists each MCP tool name as its operation ID. Executing the POST creates a real Issue.
 
 Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to customize defaults, then rerun setup. The date changes the operational cutoff, receipt filter and forecast window. Inventory balances and closed-order statuses remain the original snapshot. Historical Issues persist. The request-level date override only affects the lot lookup.
 
@@ -103,13 +115,16 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 
 ## Bonus Table
 
-| Item | Evidence |
-|---|---|
-| Docker | Four services in [compose.yaml](compose.yaml) |
-| IPM | [module.xml](module.xml), installed locally with zpm |
-| Embedded Python | Transactional import, weather ingestion and shared queries |
-| Own data | Deterministic external seven-day humidity series with an exact-threshold day and three-day spell |
-| Online demo preparation | Loopback stack, private tunnel instructions, read-only MCP and screenshot. No public instance |
-| Article | TODO |
-| Video | TODO |
-| Survey | TODO |
+[Contest scoring](https://community.intersystems.com/post/technology-bonuses-intersystems-programming-contest-holiday-rush-supply-chain)
+
+| Bonus Title | Proof | Added with + |
+|---|---|---|
+| Build Your Own Dataset | [External seven-day humidity series](weather/server.py) with a threshold day and a three-day high spell | +3 |
+| Embedded Python | [Transactional import](src/Rush/Import.cls), [weather ingestion](src/Rush/Weather.cls) and [shared queries](src/Rush/Service.cls) | +3 |
+| Docker Container Usage | Four services in [compose.yaml](compose.yaml) | +2 |
+| IPM Package Deployment | [module.xml](module.xml) installed locally with zpm by [setup.sh](setup.sh) | +2 |
+| Community Idea implementation — [DPI-I-767](https://ideas.intersystems.com/ideas/DPI-I-767) interactive API docs for %CSP.REST | [`/rush/api/docs`](http://localhost:52773/rush/api/docs) | +4 |
+| Online Demo | TODO. Loopback stack, private tunnel instructions, read-only MCP and [screenshot](docs/dashboard.jpg) available. No public instance. | — |
+| First Article on Developer Community | TODO | — |
+| Video | TODO | — |
+| Complete the Survey | TODO | — |
