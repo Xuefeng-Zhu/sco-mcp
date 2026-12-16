@@ -24,7 +24,7 @@ Method Load(request As Rush.ForecastBatch, Output response As Ens.Response) As %
             $$$ThrowOnError(##class(Rush.MapForecast).Transform(row,.target))
             set records(i)=target
         }
-        $$$ThrowOnError(..CommitWeek(.records,total,row.Threshold))
+        $$$ThrowOnError(..CommitWeek(.records,total,row.Threshold,request.Fetched))
         if $get(^Rush("dirty")) {
             $$$ThrowOnError(##class(%DeepSee.Utils).%BuildCube("RushWeather"))
             kill ^Rush("dirty")
@@ -35,7 +35,7 @@ Method Load(request As Rush.ForecastBatch, Output response As Ens.Response) As %
     quit sc
 }
 
-ClassMethod CommitWeek(ByRef records, total As %Integer, threshold As %Integer) As %Status
+ClassMethod CommitWeek(ByRef records, total As %Integer, threshold As %Integer, fetched As %String = "") As %Status
 {
     set sc=1
     tstart
@@ -70,6 +70,7 @@ ClassMethod CommitWeek(ByRef records, total As %Integer, threshold As %Integer) 
             set info.loaded=$translate($zdatetime($ztimestamp,3)," ","T")_"Z"
             set ^Rush("integration")=info.%ToJSON()
         }
+        set ^Rush("weatherFetched")=fetched
         tcommit
     } catch ex {
         trollback 1

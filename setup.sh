@@ -2,10 +2,18 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 docker compose version
-mkdir -p .runtime/external
+data_dir=.runtime/external
+if [[ $# == 1 && $1 == --live ]]; then
+  export COMPOSE_FILE=compose.yaml:compose.live.yaml
+  data_dir=.runtime/external-live
+elif [[ $# != 0 ]]; then
+  echo "Usage: ./setup.sh [--live]" >&2
+  exit 2
+fi
+mkdir -p "$data_dir"
 if [[ $(uname) == Linux ]]; then
-  if [[ $EUID == 0 ]]; then chown 51773:51773 .runtime/external
-  else sudo chown 51773:51773 .runtime/external; fi
+  if [[ $EUID == 0 ]]; then chown 51773:51773 "$data_dir"
+  else sudo chown 51773:51773 "$data_dir"; fi
 fi
 fetch() {
   local dir=.runtime/$1

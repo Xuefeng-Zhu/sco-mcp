@@ -1,0 +1,7 @@
+# Keep live forecasts, Issues and inspection records out of the contest database.
+services:
+  sco:
+    environment:
+      WEATHER_URL: open-meteo
+    volumes:
+      - ./.runtime/external-live:/external

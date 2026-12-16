@@ -25,7 +25,7 @@ ClassMethod KPI(weather As %Boolean) As %String
     quit result
 }
 
-ClassMethod Query(action As %String, today As %String, threshold As %Integer, product As %String = "", location As %String = "", description As %String = "") As %String [ Language = python ]
+ClassMethod Query(action As %String, today As %String, threshold As %Integer, product As %String = "", location As %String = "", description As %String = "", live As %Boolean = 0) As %String [ Language = python ]
 {
     import iris, json, uuid
     from datetime import date, timedelta
@@ -123,8 +123,28 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
         import runpy
         summarize = runpy.run_path("/rush/src/humidity.py")["summarize"]
         history = summarize(snapshot, threshold, {row[0] for row in forecasts})
+        from datetime import datetime, timezone
+        g = iris.gref("^Rush")
+        integration = json.loads(g["integration"])
+        fetched = g["weatherFetched"]
+        integration["source"] = "Open-Meteo" if fetched else "simulated"
+        credit = dict(attribution="https://open-meteo.com/", license="https://creativecommons.org/licenses/by/4.0/")
+        if fetched:
+            age = datetime.now(timezone.utc) - datetime.fromisoformat(fetched.replace("Z","+00:00"))
+            integration.update(fetched=fetched, stale=age > timedelta(minutes=32),
+                               **credit)
+        if live:
+            data = json.loads(iris.cls("Rush.Weather").Live())
+            extra = dict(status=data["status"], source="Open-Meteo", **credit)
+            if data["status"] == "ok":
+                extra.update(fetched=data["fetched"], timezone="America/New_York",
+                             high_days=sum(rh > threshold for _,_,rh in data["rows"]),
+                             forecast=[dict(location=s,day=d,humidity=rh,
+                                            risk="High" if rh > threshold else "Normal")
+                                       for s,d,rh in data["rows"]])
+            result["live"] = extra
         result.update(threshold=threshold,high_days=kpi(True),history=history,
-                      integration=json.loads(iris.gref("^Rush")["integration"]),
+                      integration=integration,
                       forecast=[dict(location=s,day=d,humidity=h,risk=r) for s,d,h,r in forecasts])
     elif action == "list_issues":
         issues = rows("""SELECT uid,impactedObjectId,issueCategory,description,source FROM SC_Data.Issue

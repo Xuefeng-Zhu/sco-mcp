@@ -366,6 +366,105 @@
             "loaded": {
               "type": "string",
               "format": "date-time"
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "simulated",
+                "Open-Meteo"
+              ]
+            },
+            "fetched": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "attribution": {
+              "type": "string",
+              "format": "uri"
+            },
+            "license": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "live": {
+          "type": "object",
+          "description": "Optional outdoor relative humidity at 2 m, daily maxima in warehouse local time. Unavailable responses omit readings. This comparison never writes Issues.",
+          "required": [
+            "status",
+            "source",
+            "attribution"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "Open-Meteo"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "unavailable"
+              ]
+            },
+            "attribution": {
+              "type": "string",
+              "format": "uri"
+            },
+            "fetched": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "timezone": {
+              "type": "string"
+            },
+            "high_days": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            },
+            "forecast": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "location",
+                  "day",
+                  "humidity",
+                  "risk"
+                ],
+                "properties": {
+                  "location": {
+                    "type": "string"
+                  },
+                  "day": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "humidity": {
+                    "type": "integer"
+                  },
+                  "risk": {
+                    "type": "string",
+                    "enum": [
+                      "Normal",
+                      "High"
+                    ]
+                  }
+                }
+              },
+              "minItems": 7,
+              "maxItems": 7
+            },
+            "license": {
+              "type": "string",
+              "format": "uri"
             }
           }
         }
@@ -459,7 +558,7 @@
         },
         "description": {
           "type": "string",
-          "description": "1\u2013128 characters after trimming",
+          "description": "1–128 characters after trimming",
           "example": "Inspect packaging",
           "pattern": "\\S"
         }
