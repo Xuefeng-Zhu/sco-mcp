@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="Cache" version="25">
+  <Document name="sco-mcp.ZPM">
+    <Module>
+      <Name>sco-mcp</Name>
+      <Version>1.0.0</Version>
+      <Packaging>module</Packaging>
+      <SourcesRoot>src</SourcesRoot>
+      <Resource Name="Rush.PKG"/>
+      <Invoke Class="Rush.Install" Method="Web" Phase="Activate" When="After"/>
+    </Module>
+  </Document>
+</Export>
