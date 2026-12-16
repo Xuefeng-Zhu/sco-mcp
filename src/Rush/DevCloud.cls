@@ -32,6 +32,24 @@ ClassMethod Init() As %Status
     quit sc
 }
 
+/// Fail the image build before deployment if the installed routes or inputs are missing.
+ClassMethod VerifyBuild() As %Boolean [ Language = python ]
+{
+    import iris, json, runpy
+    spec = json.loads(iris.cls("Rush.API").CurrentSpec())
+    paths = spec["paths"]
+    if len(paths) != 8 or "security" in spec or any(set(item) != {"get"} for item in paths.values()):
+        raise ValueError("Unexpected public API surface")
+    if [p["name"] for p in paths["/next_lot"]["get"]["parameters"]] != ["product", "location", "today"]:
+        raise ValueError("Missing next_lot query metadata")
+    from datetime import date
+    summarize = runpy.run_path("/rush/src/humidity.py")["summarize"]
+    rows = summarize(date(2026, 12, 11), 75, {"LOC-WARE-001"})
+    if [row["high_days"] for row in rows] != [8, 5, 1]:
+        raise ValueError("Unexpected warehouse humidity history")
+    return True
+}
+
 ClassMethod AdminPassword(password As %String) As %Status [ Private ]
 {
     new $namespace

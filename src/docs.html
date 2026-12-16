@@ -2,24 +2,26 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Warehouse API | CrunchCo</title>
-<link rel="stylesheet" href="/rush/swagger/swagger-ui.css">
+<title>Interactive API documentation</title>
 <style>
 body{margin:0;background:#fafafa}
-nav{background:#103f3b;padding:16px 3%;font:16px Arial;color:#bbefc2}
-a{color:inherit}
+nav{background:#103f3b;color:white;padding:14px 3%;font:16px Arial,sans-serif}
+a{color:#bbefc2}nav span{margin:0 .7em}
 .swagger-ui .info{margin:24px 0}
 </style>
-<nav><a href="/rush/">Warehouse dispatch</a> &nbsp; / &nbsp; API docs</nav>
+<nav>IRIS REST <span>·</span> <a id="schema">OpenAPI JSON</a> <span>·</span> Generated from installed routes and methods</nav>
 <div id="swagger-ui"></div>
-<script src="/rush/swagger/swagger-ui-bundle.js"></script>
 <script>
-SwaggerUIBundle({
-  dom_id: '#swagger-ui',
-  url: '/rush/api/openapi.json',
-  validatorUrl: null,
-  withCredentials: true,
-  defaultModelsExpandDepth: -1
-})
+const base = location.pathname.replace(/\/docs\/?$/, '/')
+const css = document.createElement('link')
+css.rel = 'stylesheet'
+css.href = base + 'swagger/swagger-ui.css'
+document.head.append(css)
+const url = base + 'openapi.json'
+document.getElementById('schema').href = url
+const bundle = document.createElement('script')
+bundle.src = base + 'swagger/swagger-ui-bundle.js'
+bundle.onload = () => SwaggerUIBundle({dom_id: '#swagger-ui', url, validatorUrl: null, withCredentials: true, defaultModelsExpandDepth: -1})
+document.head.append(bundle)
 </script>
 </html>

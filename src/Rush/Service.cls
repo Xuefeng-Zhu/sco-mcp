@@ -115,7 +115,10 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
         result["products"] = [dict(product=i,name=n,usd=round(float(v),2)) for i,n,v in sales]
     elif action == "humidity_risk":
         forecasts = rows("SELECT Warehouse,ForecastDay,Humidity,Risk FROM Rush.Forecast ORDER BY Warehouse,ForecastDay")
-        result.update(threshold=threshold,high_days=kpi(True),
+        import runpy
+        summarize = runpy.run_path("/rush/src/humidity.py")["summarize"]
+        history = summarize(snapshot, threshold, {row[0] for row in forecasts})
+        result.update(threshold=threshold,high_days=kpi(True),history=history,
                       forecast=[dict(location=s,day=d,humidity=h,risk=r) for s,d,h,r in forecasts])
     elif action == "list_issues":
         issues = rows("""SELECT uid,impactedObjectId,issueCategory,description FROM SC_Data.Issue

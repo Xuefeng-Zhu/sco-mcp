@@ -1,0 +1,435 @@
+{
+  "DoThisFirst": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "actions"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "NextLot": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "product",
+        "excluded_through",
+        "lot"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "product": {
+          "type": "string"
+        },
+        "excluded_through": {
+          "type": "string",
+          "format": "date"
+        },
+        "lot": {
+          "type": "object",
+          "required": [
+            "id",
+            "location",
+            "expiry",
+            "quantity",
+            "unit"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string"
+            },
+            "expiry": {
+              "type": "string",
+              "format": "date"
+            },
+            "quantity": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            }
+          },
+          "nullable": true
+        }
+      }
+    }
+  },
+  "SupplierOnTime": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "suppliers"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "suppliers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "supplier",
+              "name",
+              "received",
+              "on_time",
+              "percent"
+            ],
+            "properties": {
+              "supplier": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "received": {
+                "type": "integer"
+              },
+              "on_time": {
+                "type": "integer"
+              },
+              "percent": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "ExpiringInventory": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "units",
+        "expired",
+        "expiring",
+        "through",
+        "percent"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "units": {
+          "type": "number"
+        },
+        "expired": {
+          "type": "number"
+        },
+        "expiring": {
+          "type": "number"
+        },
+        "through": {
+          "type": "string",
+          "format": "date"
+        },
+        "percent": {
+          "type": "number",
+          "nullable": true
+        }
+      }
+    }
+  },
+  "LateSalesOrders": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "count",
+        "oldest"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "oldest": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "customer",
+              "due"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "customer": {
+                "type": "string"
+              },
+              "due": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "RevenueByProduct": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "products"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "product",
+              "name",
+              "usd"
+            ],
+            "properties": {
+              "product": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "usd": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "HumidityRisk": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "threshold",
+        "high_days",
+        "forecast",
+        "history"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "threshold": {
+          "type": "integer"
+        },
+        "high_days": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "forecast": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "location",
+              "day",
+              "humidity",
+              "risk"
+            ],
+            "properties": {
+              "location": {
+                "type": "string"
+              },
+              "day": {
+                "type": "string",
+                "format": "date"
+              },
+              "humidity": {
+                "type": "integer"
+              },
+              "risk": {
+                "type": "string",
+                "enum": [
+                  "Normal",
+                  "High"
+                ]
+              }
+            }
+          }
+        },
+        "history": {
+          "type": "array",
+          "description": "Synthetic daily indoor peaks in the 21 days before the snapshot. Most frequent threshold breaches first.",
+          "items": {
+            "type": "object",
+            "required": [
+              "location",
+              "zone",
+              "first_day",
+              "last_day",
+              "days",
+              "high_days",
+              "peak"
+            ],
+            "properties": {
+              "location": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              },
+              "first_day": {
+                "type": "string",
+                "format": "date"
+              },
+              "last_day": {
+                "type": "string",
+                "format": "date"
+              },
+              "days": {
+                "type": "integer"
+              },
+              "high_days": {
+                "type": "integer"
+              },
+              "peak": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "ListIssues": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "issues"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "location",
+              "category",
+              "description"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "Create": {
+    "response": {
+      "type": "object",
+      "required": [
+        "today",
+        "id",
+        "status"
+      ],
+      "properties": {
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open"
+          ]
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "location",
+        "description"
+      ],
+      "properties": {
+        "location": {
+          "type": "string",
+          "description": "Known SCO location",
+          "example": "LOC-WARE-001"
+        },
+        "description": {
+          "type": "string",
+          "description": "1\u2013128 characters after trimming",
+          "example": "Inspect packaging",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

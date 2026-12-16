@@ -71,7 +71,7 @@ class TestWarehouse(unittest.TestCase):
             mime, html = fetch(url)
             self.assertEqual(mime, "text/html")
             self.assertIn("SwaggerUIBundle", html)
-            self.assertIn("/rush/api/openapi.json", html)
+            self.assertIn("openapi.json", html)
         params = spec["paths"]["/next_lot"]["get"]["parameters"]
         self.assertIsNotNone(api("next_lot", **{p["name"]:p["example"] for p in params})["lot"])
         with self.assertRaises(HTTPError) as exc:
@@ -134,6 +134,8 @@ class TestWarehouse(unittest.TestCase):
     def test_humidity(self):
         data = api("humidity_risk")
         self.assertEqual(data["high_days"][0]["value"],3)
+        self.assertEqual([r["high_days"] for r in data["history"]], [8, 5, 1])
+        self.assertEqual(data["history"][0]["zone"], "Receiving dock")
         self.assertEqual(data["forecast"][1]["risk"],"Normal")
         expected = sorted((r["location"],r["day"]) for r in data["forecast"] if r["humidity"]>75)
         alerts = api("list_issues")["issues"]

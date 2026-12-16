@@ -71,7 +71,7 @@ async def revenue_by_product() -> dict[str, object]:
 
 @server.tool(annotations=read)
 async def humidity_risk() -> dict[str, object]:
-    """Weekly warehouse forecast with threshold and high-day KPI."""
+    """Seven-day warehouse forecast, high-day KPI and 21-day zone history for inspection priority."""
     return await request("humidity_risk")
 
 

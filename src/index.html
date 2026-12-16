@@ -43,6 +43,11 @@ meter::-webkit-meter-optimum-value{background:#287b70}
 #days div{background:#e4f3ef;border-radius:6px;text-align:center;font-size:13px;padding:7px 2px;flex:1}
 #days .high{background:#ffe7d8;color:var(--rust)}
 #days b{display:block;font-size:17px}
+#history{grid-column:1/-1;border-top:1px solid #dce9e5;padding-top:16px}
+#zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px;margin-top:12px}
+#zones b{font-size:15px}
+#zones meter{display:block;margin:5px 0;width:100%}
+#zones div:first-child meter::-webkit-meter-optimum-value{background:var(--rust)}
 #alerts p{margin-top:6px;font-size:14px}
 #message{color:var(--rust)}
 @media(max-width:850px){
@@ -78,6 +83,11 @@ meter{width:20%}input,button{padding:10px}input{width:120px}
 <article class="weather">
 <div><h2>Warehouse humidity</h2><small id="site"></small><div id="days"></div></div>
 <div><h2>Open humidity issues</h2><div id="alerts"></div></div>
+<div id="history" hidden>
+<h2>Where to inspect first</h2>
+<small id="period"></small>
+<div id="zones"></div>
+</div>
 </article>
 </main>
 <script>
@@ -144,6 +154,21 @@ const views = {
     el('#high').textContent=r.high_days.reduce((n,d)=>n+d.value,0)
     el('#threshold').textContent='Above '+r.threshold+'% in the seven-day forecast'
     el('#site').textContent=r.forecast[0].location
+    if (r.history?.length) {
+      const first = r.history[0]
+      const action = first.high_days ? 'Start at the '+first.zone.toLowerCase()+'.' : 'No zones exceeded the threshold.'
+      el('#period').textContent=action+' Indoor peaks above '+r.threshold+'% from '+first.first_day+' to '+first.last_day+' · Simulated readings'
+      for (const zone of r.history) {
+        const box=add(el('#zones'),'div')
+        add(box,'b',zone.zone)
+        const bar=add(box,'meter')
+        bar.max=zone.days
+        bar.value=zone.high_days
+        bar.setAttribute('aria-label',zone.zone+' days above threshold')
+        add(box,'small',zone.high_days+' of '+zone.days+' days above '+r.threshold+'% · Peak '+zone.peak+'%')
+      }
+      el('#history').hidden=false
+    }
     for (const f of r.forecast) {
       const day=add(el('#days'),'div',f.day.slice(5).replace('-','/'),f.risk==='High'?'high':'')
       add(day,'b',f.humidity+'%')

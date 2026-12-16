@@ -4,3 +4,4 @@
 __pycache__/
 .venv/
 !bi/data/*.csv
+!src/data/warehouse-humidity.csv

@@ -4,5 +4,5 @@ zn "SC"
 zpm "load /rush"
 set sc=##class(Rush.Install).Run() if 'sc do $system.Status.DisplayError(sc) do ##class(%SYSTEM.Process).Terminate(,1)
 set sc=##class(Rush.DevCloud).LockStarterAccounts() if 'sc do $system.Status.DisplayError(sc) do ##class(%SYSTEM.Process).Terminate(,1)
-write !,"RUSH IMAGE READY",!
+if ##class(Rush.DevCloud).VerifyBuild() write !,"RUSH IMAGE READY",!
 halt
