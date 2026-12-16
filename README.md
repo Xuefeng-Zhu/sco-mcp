@@ -129,7 +129,7 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 
 [The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. The full dashboard also needs the Compose mounts, dataset, gateway and weather service provided by `./setup.sh`.
 
-For a local checkout mounted at `/rush`, setup runs `zpm "load /rush"`. Once the community registry lists `sco-mcp`, use `zpm "install sco-mcp"` instead on a fresh instance. In the SC terminal, verify the installed module and dispatch class with:
+For a local checkout mounted at `/rush`, setup runs `zpm "load /rush"`. To install [sco-mcp 1.0.0 from the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) on a fresh instance, run `zpm "install sco-mcp"` in SC. In the SC terminal, verify the installed module and dispatch class with:
 
 ```objectscript
 zpm "list"
@@ -155,7 +155,7 @@ Look for `sco-mcp` version `1.0.0` and a class check of `1`. With the full stack
 | Build Your Own Dataset | [External seven-day humidity series](weather/server.py) with a threshold day and a three-day high spell | +3 |
 | Embedded Python | [Transactional import](src/Rush/Import.cls), [weather ingestion](src/Rush/Weather.cls) and [shared queries](src/Rush/Service.cls) | +3 |
 | Docker Container Usage | Four services in [compose.yaml](compose.yaml) | +2 |
-| IPM Package Deployment | [module.xml](module.xml) · [local installation and verification](#verify-the-sco-components-with-ipm). Publication requested through [Open Exchange](https://openexchange.intersystems.com/package/SCO-MCP). Registry listing pending. | — |
+| IPM Package Deployment | [sco-mcp 1.0.0 on the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) · [Open Exchange](https://openexchange.intersystems.com/package/SCO-MCP) · [Installation and verification](#verify-the-sco-components-with-ipm) · [module.xml](module.xml) | +2 |
 | Community Idea implementation — [DPI-I-767](https://ideas.intersystems.com/ideas/DPI-I-767) (Community Opportunity) | [Rush.API](src/Rush/API.cls) serves [Swagger UI](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) using the bundled [OpenAPI spec](src/openapi.json). Sam can test the lot cutoff before shipping. [Tests](tests/test_api.py) compare the spec to this app’s routes. | +4 |
 | Bug reports for SCO | [#91 Scenario Analysis API: PATCH returns 404 for a template without validation](https://github.com/intersystems-community/sco-bug-reports/issues/91), [#92 Deleting a validation rule leaves a stale template mapping that PATCH rejects](https://github.com/intersystems-community/sco-bug-reports/issues/92), [#93 Transformation rule PUT rejects the empty preprocessor returned by GET](https://github.com/intersystems-community/sco-bug-reports/issues/93). The contest caps bug points at 3, subject to review. | +3 |
 | Online Demo | [Warehouse dispatch on InterSystems Developer Cloud](https://sco-mcp.developer.iris-cloud.app/rush/) · [Interactive API docs](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) · [MCP connection instructions](#online-demo-intersystems-developer-cloud) | +2 |
