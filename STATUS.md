@@ -1,0 +1,91 @@
+# Verification report
+
+**Passed on December 15, 2026.** The runnable revision was `b52397c`. Subsequent commits add documentation and captured evidence. No push, public deployment, contest submission or upstream bug report was made.
+
+## Environment and install
+
+The development workspace was ARM without Docker. I transferred a local Git bundle through the supplied sx wrapper and cloned it on the private x86-64 Amazon Linux 2023 machine (Docker 25, Compose v2.39.4, 4 vCPU, 16 GB). The host lacked Compose initially, so I installed the v2 plugin there. The images were cached by the final run. The checkout and its durable database were new.
+
+```sh
+# From app on the development machine
+tools/sync.sh verified bundle
+# Equivalent remote clone command issued by the helper
+git clone /root/verified.bin verified
+cd verified
+./setup.sh
+docker compose ps
+```
+
+Observed `[SC|sco-mcp] Activate SUCCESS`, `Fact table built: 1,777 fact(s)`, `RUSH READY`, then the dashboard and MCP URLs. SCO and gateway reported healthy. Weather and MCP were up and serving requests. Only loopback ports 52773 and 8000 were published. On the earlier trial clone, repeating setup and cycling Compose down/up preserved the data and alert IDs.
+
+I ran `SELECT COUNT(*)` on each imported SC_Data table via `docker compose exec -T sco iris session IRIS -U SC`. The 17 counts matched the pinned files, totaling **30,938** rows. These include 120 inventory lots, 1,510 purchase orders, 1,777 supply shipments, 2,786 supply shipment lines and 3,620 sales orders. No CSV is tracked.
+
+## Functional checks
+
+```sh
+python3 tests/test_api.py
+# Ran 7 tests in 1.014s
+# OK
+for day in 10 11; do
+  curl -su superuser:SYS "http://localhost:52773/rush/api/next_lot?product=PART004&today=2026-12-$day"
+done
+```
+
+| Today | Exclude through | Selected expiry | Units |
+|---|---|---|---|
+| 2026-12-10 | 2026-12-31 | 2027-01-01 | 70 |
+| 2026-12-11 | 2027-01-01 | 2027-01-04 | 93 |
+
+The January 1 lot expires at 11:05. All of day 21 is excluded. Tests also compare every stocked product against an independent CSV sort, check invalid dates, missing product, wrong location and fully expired stock.
+
+```sh
+curl -su superuser:SYS 'http://localhost:52773/api/sc/scbi/v1/kpi/values/RushOnTime?expandDimension=supplier'
+curl -su superuser:SYS http://localhost:52773/rush/api/humidity_risk
+docker compose logs weather
+curl -su superuser:SYS http://localhost:52773/rush/api/list_issues
+```
+
+`SELECT name,status FROM SC_Core_Analytics_KPI.KpiDefinition` returned RushOnTime and RushHumidDays, both Active. Native raw/base counts by SUP-0001 through SUP-0006 were 169/304, 165/292, 185/276, 160/259, 153/267 and 162/269. These match the CSV test using shipment lines and purchase orders. The receipt denominator is 1,667.
+
+Weather logged HTTP 200 for `/forecast?start=2026-12-11&location=LOC-WARE-001` at 10:55:28 and 10:56:28 UTC. The service counter `^Rush("polls")` reached 2. The KPI gave 3 high days. Exactly 75% was normal. The Issue IDs matched the [first-poll transcript](docs/mcp.txt) after the second poll. I also checked the native records directly.
+
+```sql
+SELECT triggerObjectId, COUNT(*) FROM SC_Data.Issue
+WHERE source='RushWeather' AND status='open' GROUP BY triggerObjectId
+-- LOC-WARE-001/2026-12-13   1
+-- LOC-WARE-001/2026-12-14   1
+-- LOC-WARE-001/2026-12-15   1
+```
+
+## MCP and dashboard
+
+```sh
+docker compose exec -T mcp python check.py > /tmp/http.txt
+docker compose exec -T mcp python check.py --stdio > /tmp/stdio.txt
+diff /tmp/http.txt /tmp/stdio.txt
+# No differences
+# This additional check intentionally creates one demo Issue
+docker compose exec -T -e READ_ONLY=false mcp python check.py --stdio --write
+curl -su superuser:SYS http://localhost:52773/rush/ | head -5
+python tests/browser.py  # optional separate Python environment with Playwright and Chromium
+```
+
+Both SDK sessions negotiated 2025-11-25, listed seven annotated read tools and called each successfully. [Full output](docs/mcp.txt) was captured before enabling writes. The opt-in check exposed the eighth tool and created Operations Issue `976a7fc8-812f-4600-8086-01645a234009`. A POST with an empty JSON object returned 400.
+
+Curl returned the CrunchCo HTML. Headless Chromium through the gateway showed 52.6% expiring, 89 late orders, eight revenue rows, six supplier rows and three alerts. The 375px viewport had no horizontal overflow and the picker handled an unknown product. The [screenshot](docs/dashboard.jpg) was identical across two test runs.
+
+## Findings and remaining work
+
+- **Possible SCO 1.7.3 diagnostic output bug.** In an SC terminal after installation, run the lines below. The internal KPI implementation writes a full request dump before the JSON result. The native HTTP endpoint still returns clean JSON. Rush.Service uses a synthetic request and redirects the diagnostic output to /dev/null during this call. This is an internal API dependency to retest on upgrade.
+
+  ```objectscript
+  set %request=##class(%CSP.Request).%New(),%response=##class(%CSP.Response).%New()
+  set %request.Data("expandDimension",1)="supplier"
+  write ##class(SC.Core.API.KPI.KpiApiImpl).GetKpiValue("RushOnTime").%ToJSON()
+  ```
+
+- The native KPI curl above returns integer 68 for 185/276 (67.03%). This looks like upward rounding. Check intended behavior with the vendor before filing. The dashboard derives 67.0% from the native counts.
+- Anonymous access returned 401 without a browser challenge on the unmodified gateway. Setup adds the Basic challenge for /rush/. The demo image also needs the IPM mapping in SC. These are installation observations.
+- The SDK emits a nonfatal Pydantic settings warning about the lifespan annotation on stderr. Both transports passed. Desktop client applications themselves, ARM and other host platforms were not tested.
+- The app targets this static contest snapshot and one warehouse. Deduplication assumes the configured single polling worker. The mock is synthetic. Production deployment would need identity, TLS, operational monitoring and real forecast data. The MCP write confirmation is a client responsibility.
+- Article, video, survey and any public demo or submission remain outside this local build. No data files, Docker volumes or credentials beyond the known demo defaults are included.
