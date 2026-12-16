@@ -127,6 +127,6 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 | Online Demo | TODO. Loopback stack, private tunnel instructions, read-only MCP and [screenshot](docs/dashboard.jpg) available. No public instance. | — |
 | First Article on Developer Community | [Which Lot Ships Today? Teaching an AI Agent to Read InterSystems Supply Chain Orchestrator](https://community.intersystems.com/post/which-lot-ships-today-teaching-ai-agent-read-intersystems-supply-chain-orchestrator) | +2 |
 | Second Article on Developer Community | [Chinese translation: 今天该发哪一批货？教 AI Agent 读懂 InterSystems Supply Chain Orchestrator](https://cn.community.intersystems.com/post/%E4%BB%8A%E5%A4%A9%E8%AF%A5%E5%8F%91%E5%93%AA%E4%B8%80%E6%89%B9%E8%B4%A7%EF%BC%9F%E6%95%99-ai-agent-%E8%AF%BB%E6%87%82-intersystems-supply-chain-orchestrator) | +1 |
-| External BI tool (Tableau) | `Rush_BI` views, [extract](bi/data/sam-monday.xlsx) and [connection guide](bi/README.md). Tableau Public report TODO | — |
+| Business Intelligence Visualization (Tableau) | [Tableau Public report: Sam's Monday supplier call list](https://public.tableau.com/app/profile/frank.zhu7691/viz/SCOMCPSamsMondaySupplierCallList/Dashboard1) (click a supplier to filter its late shipments and call list), built on the `Rush_BI` views via the [extract](bi/data/sam-monday.xlsx); [connection guide](bi/README.md) | +3 |
 | Video | TODO | — |
 | Complete the Survey | Completed on 2026-12-16 ([SCO contest questionnaire](https://forms.cloud.microsoft/r/AGuRKF5Jpn)) | +1 |
