@@ -2,10 +2,24 @@
 
 ## December 16, 2026 · Automatic docs and warehouse history
 
+### Results for [14824a0](https://github.com/Xuefeng-Zhu/sco-mcp/commit/14824a0)
+
+| Environment | Verification | Result |
+|---|---|---|
+| Native x86-64 Linux on Sandcovery | AutoDocs (3), indoor history (2), API (9), Tableau views (5) | 19 of 19 passed |
+| Local Compose on that host | Eight read tools over MCP HTTP and stdio | Passed on both transports |
+| Developer Cloud image on that host | Build, `Rush.DevCloud.Init()`, `VerifyBuild()`, eight read operations and blocked writes | Passed |
+| [Live dashboard](https://sco-mcp.developer.iris-cloud.app/rush/) | Generated OpenAPI 3.0.3, all eight REST responses validated against their schemas and compared with MCP `structuredContent` | Eight matches, issue POST returned HTTP 403 |
+| [Interactive documentation](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) | Execute `GET /next_lot` with the default parameters | 93 units, expiry 2027-01-04 |
+
+The [humidity endpoint](https://sco-mcp.developer.iris-cloud.app/rush/api/humidity_risk) returned 8, 5 and 1 days above the threshold at the receiving dock, dry storage and packing line, respectively. Three forecast alerts remain open for December 13–15. The [automatic documentation fixture](tests/fixtures/AutoDocsProof.cls) also passed its recompile test on the native x86-64 host.
+
+### Additional IRIS checks on ARM64
+
 - Compiled Rush.AutoDocs, Rush.API, Rush.MCP, Rush.Service and Rush.DevCloud in an isolated IRIS Community 2026.1 ARM64 container. The warehouse schema served over HTTP matched the generated public profile exactly and passed OpenAPI validation. Both Swagger UI paths, CSS and JavaScript returned HTTP 200.
 - Loaded [a second dispatch class](tests/fixtures/AutoDocsProof.cls) in that container. Its inherited docs and schema responded over HTTP. A lookup of bin 12 returned `{"bin":12}`. After recompilation the schema changed from `/bins/{bin}` (integer) to `/aisles/{bin}` (string) and showed the new summary without hand-editing any OpenAPI document. [Repeat the check](docs/automatic-api-docs.md).
 - Ran `python3 tests/test_autodocs.py` with OpenAPI validation and `python3 tests/test_history.py`. All five checks passed. The [zone dataset](src/data/warehouse-humidity.csv) gives 8, 5 and 1 high days across three zones. The cloud image check validates that ranking and the generated public schema before marking a build ready.
-- The full x86-64 SCO image rejected the local ARM CPU. The IRIS test covers class compilation and documentation, while the earlier Linux checks below describe their original revisions.
+- The full x86-64 SCO image rejected the local ARM CPU. Use x86-64 Linux for the full SCO stack. The tests above separate the native Linux results from the standalone IRIS checks.
 
 ## December 15, 2026 · Initial Linux verification
 
