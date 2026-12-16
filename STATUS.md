@@ -1,5 +1,24 @@
 # Verification report
 
+## Forecast pipeline
+
+On December 16, 2026, a native x86-64 Sandcovery instance ran the local HTTP source against SCO Community 2026.1-1.7.3. Both a clean install and a repeat setup processed the seven readings. The SCO model API returned `SC.Data.RushForecast`. Run these queries in the **SC** namespace after setup.
+
+```sql
+SELECT Name, Category, Enabled FROM Ens_Config.Item
+WHERE Name IN ('Rush.Weather', 'Rush.LoadForecast');
+
+SELECT TOP 4 SourceConfigName, TargetConfigName, MessageBodyClassName, Status, IsError
+FROM Ens.MessageHeader WHERE SourceConfigName IN ('Rush.Weather', 'Rush.LoadForecast')
+ORDER BY ID DESC;
+
+SELECT uid, humidity, risk FROM SC_Data.RushForecast ORDER BY forecastDay;
+```
+
+Both hosts were enabled under Data Integration. The batch and response each had status 9 and IsError 0. The seven daily percentages were 62, 75, 81, 89, 78, 68 and 60. The KPI counted December 13–15 as high. The 75% reading was normal.
+
+The rollback check raised the first mapped reading to 94% and cleared the required warehouse on the last record before calling `Rush.LoadForecast.CommitWeek`. IRIS rejected the last record with error 5659. The first reading stayed at 62%, the load timestamp stayed unchanged and the Issue count stayed at three.
+
 ## December 16, 2026 · Native dashboard and inspections
 
 The checks below cover the GitHub checkout after release 1.1.0. On a native x86-64 Sandcovery machine with four vCPUs and 8 GiB RAM, start from an empty data directory with SCO Community 2026.1-1.7.3. Use a disposable snapshot because the last command records a real inspection.
@@ -15,10 +34,11 @@ python3 tests/inspection.py --close-demo-issue
 
 Install `openapi-spec-validator` for schema checks and Playwright with Chromium for the browser checks. Both browser scripts expect the default local snapshot. The desktop smoke test also checks a 375-pixel viewport.
 
-- All 19 unit and integration checks passed with no skips, including CSV comparisons and OpenAPI validation. Both MCP transports returned the eight read tools.
+- All 23 unit and integration checks passed with no skips, including CSV comparisons and OpenAPI validation. Both MCP transports returned the eight read tools.
 - The [native viewer](src/deepsee.png) displayed 52.6% expiring stock, 89 late orders and 169 of 304 on-time receipts for North Pole Confections. Closing the December 14 Issue left two open inspections and three humid days.
 - The inspection test exercised cancel, missing login, invalid bodies, a blank or oversized note, an unknown ID and a repeated close. A separate check rejected an unrelated Operations Issue. The saved SCO row contained the signed-in user, note and closing timestamp.
-- An unchanged forecast left the Issue closed. On an isolated test snapshot, setting the previous December 14 reading to 85% and polling twice at 89% produced exactly one replacement alert.
+- An unchanged forecast left the Issue closed. Changing the external mock from 89% to 91% produced one replacement alert on the next poll. Restoring 89% left three open Issues with no duplicates.
+- A separate upgrade check started at `ab41bc1`, closed the December 14 Issue and reused the data directory with the new code. Both pipeline hosts were enabled and the December 14 Issue remained closed.
 
 The separate Developer Cloud image passed `Init()` and `VerifyBuild()`. At a 375-pixel viewport the read-only dashboard showed three alerts, a link to the [native snapshot](src/deepsee.png) and no write controls. Both POST operations returned 403.
 

@@ -36,11 +36,16 @@ ClassMethod Run() As %Status
     set sc=##class(Rush.Analytics).Register(1)
     if 'sc quit sc
     set ^Rush("dirty")=1
+    quit ..StartWeather(1)
+}
+
+ClassMethod StartWeather(reload As %Boolean = 0) As %Status
+{
     set previous=+$get(^Rush("polls"))
-    set sc=##class(Rush.Weather).Attach()
+    set sc=##class(Rush.Weather).Attach(reload)
     if 'sc quit sc
-    for i=1:1:90 quit:+$get(^Rush("polls"))>previous  hang 1
-    if +$get(^Rush("polls"))=previous quit $$$ERROR($$$GeneralError,"Weather service timed out. Check SC Event Log.")
+    for i=1:1:90 quit:(+$get(^Rush("polls"))>previous)&&$data(^Rush("integration"))  hang 1
+    if (+$get(^Rush("polls"))=previous)!('$data(^Rush("integration"))) quit $$$ERROR($$$GeneralError,"Forecast load timed out. Check the SC production event log.")
     quit 1
 }
 

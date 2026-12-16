@@ -21,10 +21,14 @@ def source(name):
         yield from csv.DictReader(stream)
 
 
-def fetch(action, **params):
+def authenticated(url):
     auth = "superuser:"+os.getenv("SCO_PASSWORD","SYS")
     headers = {"Authorization":"Basic "+base64.b64encode(auth.encode()).decode()}
-    request = Request(BASE+action+"?"+urlencode(params), headers=headers)
+    return Request(url, headers=headers)
+
+
+def fetch(action, **params):
+    request = authenticated(BASE+action+"?"+urlencode(params))
     with urlopen(request,timeout=15) as response:
         assert response.status == 200
         return response.headers.get_content_type(), response.read().decode()
@@ -130,6 +134,21 @@ class TestWarehouse(unittest.TestCase):
         actual = api("supplier_on_time")["suppliers"]
         self.assertEqual({r["supplier"]:(r["received"],r["on_time"]) for r in actual},
                          {s:(n,on_time[s]) for s,n in received.items()})
+
+    def test_native_forecast(self):
+        data = api("humidity_risk")
+        load = data["integration"]
+        self.assertEqual(load["transform"], "Rush.MapForecast")
+        self.assertEqual(load["model"], "SC.Data.RushForecast")
+        self.assertEqual(load["readings"], 7)
+        self.assertEqual(len(data["forecast"]), load["readings"])
+        self.assertTrue(load["loaded"].endswith("Z"))
+        url = "http://127.0.0.1:52773/api/SC/scmodel/v1/objects/RushForecast"
+        with urlopen(authenticated(url), timeout=15) as response:
+            model = json.load(response)
+        self.assertEqual(model["className"], load["model"])
+        self.assertTrue({"uid", "warehouse", "forecastDay", "humidity", "risk"}
+                        <= {attr["name"] for attr in model["attributes"]})
 
     def test_humidity(self):
         data = api("humidity_risk")

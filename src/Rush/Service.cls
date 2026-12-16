@@ -85,7 +85,7 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
         if suppliers and suppliers[0]["on_time"] < suppliers[0]["received"]:
             worst = suppliers[0]
             actions.append(f"Call {worst['name']} ({worst['percent']:.1f}% on time)")
-        peak = rows("""SELECT TOP 1 Warehouse,ForecastDay,Humidity FROM Rush.Forecast
+        peak = rows("""SELECT TOP 1 Warehouse,ForecastDay,Humidity FROM SC_Data.RushForecast
                        WHERE Humidity>? ORDER BY Humidity DESC,ForecastDay,Warehouse""",threshold)
         if peak:
             site,day,rh = peak[0]
@@ -119,11 +119,12 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
                      GROUP BY l.productId,p.name ORDER BY 3 DESC,1""")
         result["products"] = [dict(product=i,name=n,usd=round(float(v),2)) for i,n,v in sales]
     elif action == "humidity_risk":
-        forecasts = rows("SELECT Warehouse,ForecastDay,Humidity,Risk FROM Rush.Forecast ORDER BY Warehouse,ForecastDay")
+        forecasts = rows("SELECT Warehouse,ForecastDay,Humidity,Risk FROM SC_Data.RushForecast ORDER BY Warehouse,ForecastDay")
         import runpy
         summarize = runpy.run_path("/rush/src/humidity.py")["summarize"]
         history = summarize(snapshot, threshold, {row[0] for row in forecasts})
         result.update(threshold=threshold,high_days=kpi(True),history=history,
+                      integration=json.loads(iris.gref("^Rush")["integration"]),
                       forecast=[dict(location=s,day=d,humidity=h,risk=r) for s,d,h,r in forecasts])
     elif action == "list_issues":
         issues = rows("""SELECT uid,impactedObjectId,issueCategory,description,source FROM SC_Data.Issue

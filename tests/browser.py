@@ -8,6 +8,7 @@ with sync_playwright() as p:
     page.goto("http://127.0.0.1:52773/rush/",wait_until="networkidle")
     print(page.locator("main").inner_text())
     assert page.locator("#suppliers .line").count() == 6
+    assert "7 readings via SCO Data Integration" in page.locator("#site").inner_text()
     assert page.locator("#alerts p").count() == 3
     assert page.locator("#revenue .line").count() == 8
     assert "2027-01-04" in page.locator("output").inner_text()

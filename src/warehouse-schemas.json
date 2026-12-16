@@ -242,7 +242,8 @@
         "threshold",
         "high_days",
         "forecast",
-        "history"
+        "history",
+        "integration"
       ],
       "properties": {
         "today": {
@@ -339,6 +340,32 @@
               "peak": {
                 "type": "integer"
               }
+            }
+          }
+        },
+        "integration": {
+          "type": "object",
+          "description": "Last committed SCO forecast load. Unchanged polls keep the same timestamp.",
+          "required": [
+            "model",
+            "transform",
+            "readings",
+            "loaded"
+          ],
+          "properties": {
+            "model": {
+              "type": "string"
+            },
+            "transform": {
+              "type": "string"
+            },
+            "readings": {
+              "type": "integer",
+              "minimum": 7
+            },
+            "loaded": {
+              "type": "string",
+              "format": "date-time"
             }
           }
         }

@@ -19,12 +19,7 @@ ClassMethod Init() As %Status
         if password'="" $$$ThrowOnError(..AdminPassword(password))
         for i=1:1:180 quit:##class(Ens.Director).IsProductionRunning()  hang 1
         if '##class(Ens.Director).IsProductionRunning() $$$ThrowOnError(##class(Ens.Director).StartProduction("SC.Core.BP.SCDefaultProduction"))
-        $$$ThrowOnError(##class(Rush.Weather).Attach())
-        do ##class(Rush.Weather).Poll(^Rush("today"),^Rush("limit"))
-        if $get(^Rush("dirty")) {
-            $$$ThrowOnError(##class(%DeepSee.Utils).%BuildCube("RushWeather"))
-            kill ^Rush("dirty")
-        }
+        $$$ThrowOnError(##class(Rush.Install).StartWeather())
         set ^Rush("devcloud","init")=$zdatetime($ztimestamp,3)_" UTC"
     } catch ex {
         set sc=ex.AsStatus()
@@ -36,6 +31,9 @@ ClassMethod Init() As %Status
 ClassMethod VerifyBuild() As %Boolean [ Language = python ]
 {
     import iris, json, runpy
+    load = json.loads(iris.gref("^Rush")["integration"])
+    if load["model"] != "SC.Data.RushForecast" or load["readings"] != 7:
+        raise ValueError("Missing SCO Data Integration batch")
     spec = json.loads(iris.cls("Rush.API").CurrentSpec())
     paths = spec["paths"]
     if len(paths) != 8 or "security" in spec or any(set(item) != {"get"} for item in paths.values()):

@@ -6,6 +6,7 @@
       <Version>1.1.0</Version>
       <Packaging>module</Packaging>
       <SourcesRoot>src</SourcesRoot>
+      <Resource Name="SC.Data.RushForecast.CLS"/>
       <Resource Name="Rush.PKG"/>
       <Invoke Class="Rush.Install" Method="Web" Phase="Activate" When="After"/>
     </Module>
