@@ -1,5 +1,15 @@
 # Verification report
 
+## Dispatch decisions · December 16, 2026
+
+A clean x86-64 Sandcovery checkout of candidate `9832e00` passed setup and **35 tests without skips** on SCO Community 2026.1-1.7.3. HTTP and stdio each exercised all nine tools, including the new strategy and hold inputs. The independent IRIS documentation fixture, mobile layout, seven-day Open-Meteo comparison and authenticated inspection passed. After one local closure, DeepSee showed two open alerts and three forecast risk days.
+
+* [Allocation tests](tests/test_rescue.py) check 119 / 121 / 122 ready with six extra packs, 129 ready with twenty under Max protected, and 133 with fifty under Date & ID when holding the first eligible 50-pack gingerbread lot. They also compare the multi-ingredient search with exhaustive enumeration at 72 capacity pairs.
+* [Public image checks](tests/readonly_demo.py) passed after `Init()` and `VerifyBuild()`. Nine generated response schemas matched live responses, the three rules and joint scenario agreed across REST and MCP, and both writes returned 403.
+* [Chromium](tests/rescue_browser.py) captured four real MCP exchanges, compared each with its on-page trace, verified the downloaded receipt against the hold response, exercised reset and checked isolation in a second tab at mobile size. The only non-GET calls were to MCP. All three public Issues remained open.
+
+Use the clean-install and public-image commands below to reproduce these checks. The read-only image was tested separately from the Internet-facing deployment.
+
 ## Monday Rescue Plan · December 16, 2026
 
 A clean clone with candidate `253a68e` passed all 31 tests without skips. The x86-64 Sandcovery run used SCO Community 2026.1-1.7.3 and the pinned December 11 data. The [independent CSV allocator](tests/test_rescue.py) compares each blocked order ID, including partially shipped lines. The four scenarios leave **23 / 13 / 0 / 0** committed orders blocked and **29 / 18 / 6 / 0** requested orders blocked for 0 / 20 / 50 / 63 additional packs. Ties between inbound shipments favor the earlier commitment. Cocoa Ridge's December 9 shipment ranks first.
