@@ -22,7 +22,7 @@ Every view reads the live SC_Data tables. `Rush_BI.Today()` returns the snapshot
 
 **ShipOK** applies the three-week rule from `next_lot`. A lot may ship only if it expires on or after snapshot day + 22. Status is *Expired*, *Review (expires within 21 days)*, *Ship OK* or *Unknown expiry*.
 
-**Contact data.** The snapshot has no phone numbers or emails. The views give the supplier's primary-location address.
+**Public demo data.** Supplier addresses and purchase-order IDs in the extract come from the [contest dataset](https://github.com/isc-chlangle/sc-developer-contest-setup/tree/90f15b90705043aab2cd79092db925acc3604a62/dataset) © 2026 InterSystems Corporation ([MIT license](data/LICENSE)). The extract contains no phone numbers or email addresses. Use only the contest snapshot for Tableau Public.
 
 Row counts for the pinned snapshot: SupplierOnTime 6, LateShipments 1,082 (lines of 673 late and 22 overdue shipments), SupplyShipments 1,777, ExpiringLots 119, HumidityAlerts 7.
 

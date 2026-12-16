@@ -105,6 +105,19 @@ Open [`/rush/api/docs`](http://localhost:52773/rush/api/docs) from **API docs** 
 
 Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to customize defaults, then rerun setup. The date changes the operational cutoff, receipt filter and forecast window. Inventory balances and closed-order statuses remain the original snapshot. Historical Issues persist. The request-level date override only affects the lot lookup.
 
+### Verify the SCO components with IPM
+
+[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. The full dashboard also needs the Compose mounts, dataset, gateway and weather service provided by `./setup.sh`.
+
+For a local checkout mounted at `/rush`, setup runs `zpm "load /rush"`. Once the community registry lists `sco-mcp`, use `zpm "install sco-mcp"` instead on a fresh instance. In the SC terminal, verify the installed module and dispatch class with:
+
+```objectscript
+zpm "list"
+write ##class(%Dictionary.ClassDefinition).%ExistsId("Rush.API"),!
+```
+
+Look for `sco-mcp` version `1.0.0` and a class check of `1`. With the full stack running, open **API docs** and run `GET /next_lot` for `PART004` at `LOC-WARE-001`. On the December 11 snapshot, Sam should pick 93 units expiring January 4, 2027.
+
 ### Inside SCO
 
 - [Import](src/Rush/Import.cls) maps external IDs to uid and uses prepared SQL in Embedded Python. The inventory uid doubles as the lot number. The product ImageUrl column contains currency codes and SalesOrder has no Type field, so these two inputs are skipped.
@@ -122,9 +135,9 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 | Build Your Own Dataset | [External seven-day humidity series](weather/server.py) with a threshold day and a three-day high spell | +3 |
 | Embedded Python | [Transactional import](src/Rush/Import.cls), [weather ingestion](src/Rush/Weather.cls) and [shared queries](src/Rush/Service.cls) | +3 |
 | Docker Container Usage | Four services in [compose.yaml](compose.yaml) | +2 |
-| IPM Package Deployment | [module.xml](module.xml) installed locally with zpm by [setup.sh](setup.sh) | +2 |
-| Community Idea implementation — [DPI-I-767](https://ideas.intersystems.com/ideas/DPI-I-767) interactive API docs for %CSP.REST | [`/rush/api/docs`](http://localhost:52773/rush/api/docs) | +4 |
-| Bug reports for SCO | [#91 Scenario Analysis API: PATCH returns 404 for a template without validation](https://github.com/intersystems-community/sco-bug-reports/issues/91), [#92 Deleting a validation rule leaves a stale template mapping that PATCH rejects](https://github.com/intersystems-community/sco-bug-reports/issues/92) | +2 |
+| IPM Package Deployment | [module.xml](module.xml) · [local installation and verification](#verify-the-sco-components-with-ipm). Public registry publication pending. | — |
+| Community Idea implementation — [DPI-I-767](https://ideas.intersystems.com/ideas/DPI-I-767) (Community Opportunity) | [Rush.API](src/Rush/API.cls) serves [Swagger UI](http://localhost:52773/rush/api/docs) using the bundled [OpenAPI spec](src/openapi.json). Sam can test the lot cutoff before shipping. [Tests](tests/test_api.py) compare the spec to this app’s routes. | +4 |
+| Bug reports for SCO | [#91 Scenario Analysis API: PATCH returns 404 for a template without validation](https://github.com/intersystems-community/sco-bug-reports/issues/91), [#92 Deleting a validation rule leaves a stale template mapping that PATCH rejects](https://github.com/intersystems-community/sco-bug-reports/issues/92). Two reproducible reports score 2 + 1 under the contest rules, subject to review. | +3 |
 | Online Demo | TODO. Loopback stack, private tunnel instructions, read-only MCP and [screenshot](docs/dashboard.jpg) available. No public instance. | — |
 | First Article on Developer Community | [Which Lot Ships Today? Teaching an AI Agent to Read InterSystems Supply Chain Orchestrator](https://community.intersystems.com/post/which-lot-ships-today-teaching-ai-agent-read-intersystems-supply-chain-orchestrator) | +2 |
 | Second Article on Developer Community | [Chinese translation: 今天该发哪一批货？教 AI Agent 读懂 InterSystems Supply Chain Orchestrator](https://cn.community.intersystems.com/post/%E4%BB%8A%E5%A4%A9%E8%AF%A5%E5%8F%91%E5%93%AA%E4%B8%80%E6%89%B9%E8%B4%A7%EF%BC%9F%E6%95%99-ai-agent-%E8%AF%BB%E6%87%82-intersystems-supply-chain-orchestrator) | +1 |
