@@ -133,16 +133,17 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 
 ### Verify the SCO components with IPM
 
-[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. The registry release predates automatic docs and zone history. For the current contest features use the GitHub checkout. The full dashboard also needs the Compose mounts, dataset, gateway and weather service provided by `./setup.sh`.
+[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. Version 1.1.0 includes the automatic documentation classes and zone history. For a working dashboard, run `./setup.sh` from a clean clone. It mounts the Python helpers, Swagger assets and CSV under `/rush/src`, imports the contest data and starts the gateway and weather service.
 
-For a local checkout mounted at `/rush`, setup runs `zpm "load /rush"`. To install [sco-mcp 1.0.0 from the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) on a fresh instance, run `zpm "install sco-mcp"` in SC. In the SC terminal, verify the installed module and dispatch class with:
+For a local checkout mounted at `/rush`, setup runs `zpm "load /rush"`. To install [sco-mcp 1.1.0 from the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) on a fresh instance, run `zpm "install sco-mcp"` in SC. In the SC terminal, verify the installed module, dispatch class and documentation base class with:
 
 ```objectscript
 zpm "list"
 write ##class(%Dictionary.ClassDefinition).%ExistsId("Rush.API"),!
+write ##class(%Dictionary.ClassDefinition).%ExistsId("Rush.AutoDocs"),!
 ```
 
-Look for `sco-mcp` version `1.0.0` and a class check of `1`. With the full stack running, open **API docs** and run `GET /next_lot` for `PART004` at `LOC-WARE-001`. On the December 11 snapshot, Sam should pick 93 units expiring January 4, 2027.
+Look for `sco-mcp` version `1.1.0` and a result of `1` for both class checks. With the full stack running, open **API docs** and run `GET /next_lot` for `PART004` at `LOC-WARE-001`. On the December 11 snapshot, Sam should pick 93 units expiring January 4, 2027.
 
 ### Inside SCO
 
@@ -161,7 +162,7 @@ Look for `sco-mcp` version `1.0.0` and a class check of `1`. With the full stack
 | Build Your Own Dataset | [63 synthetic zone readings](src/data/warehouse-humidity.csv) · [inspection ranking](docs/humidity-history.md) · [seven-day forecast](weather/server.py) · [live results](https://sco-mcp.developer.iris-cloud.app/rush/api/humidity_risk) | +3 |
 | Embedded Python | [Transactional import](src/Rush/Import.cls), [weather ingestion](src/Rush/Weather.cls) and [shared queries](src/Rush/Service.cls) | +3 |
 | Docker Container Usage | [Clean install and verification](#clean-install) with four services in [compose.yaml](compose.yaml) | +2 |
-| IPM Package Deployment | [sco-mcp 1.0.0 on the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) · [Open Exchange](https://openexchange.intersystems.com/package/SCO-MCP) · [Installation and verification](#verify-the-sco-components-with-ipm) · [module.xml](module.xml) | +2 |
+| IPM Package Deployment | [sco-mcp 1.1.0 on the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) · [Open Exchange](https://openexchange.intersystems.com/package/SCO-MCP) · [Installation and verification](#verify-the-sco-components-with-ipm) · [module.xml](module.xml) | +2 |
 | Implement an InterSystems Community Idea — [DPI-I-767](https://ideas.intersystems.com/ideas/DPI-I-767) (Community Opportunity) | [Rush.AutoDocs](src/Rush/AutoDocs.cls) generates [OpenAPI](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json) from installed routes and method metadata. Sam can test the 21-day cutoff in [Swagger UI](https://sco-mcp.developer.iris-cloud.app/rush/api/docs). [Reproduce a route change](docs/automatic-api-docs.md) · [Tests](tests/test_autodocs.py) | +4 |
 | Find a Bug in Supply Chain Orchestrator | [#91 Scenario Analysis API: PATCH returns 404 for a template without validation](https://github.com/intersystems-community/sco-bug-reports/issues/91), [#92 Deleting a validation rule leaves a stale template mapping that PATCH rejects](https://github.com/intersystems-community/sco-bug-reports/issues/92), [#93 Transformation rule PUT rejects the empty preprocessor returned by GET](https://github.com/intersystems-community/sco-bug-reports/issues/93). The contest caps bug points at 3, subject to review. | +3 |
 | Online Demo | [Warehouse dispatch on InterSystems Developer Cloud](https://sco-mcp.developer.iris-cloud.app/rush/) · [Interactive API docs](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) · [MCP connection instructions](#online-demo-intersystems-developer-cloud) | +2 |
