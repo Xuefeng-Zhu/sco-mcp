@@ -1,0 +1,5 @@
+.runtime/
+.env
+*.csv
+__pycache__/
+.venv/

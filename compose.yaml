@@ -1,0 +1,34 @@
+services:
+  sco:
+    image: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+    hostname: sco
+    volumes:
+      - ./.runtime/external:/external
+      - ./.runtime/data/dataset:/dataset:ro
+      - ./src:/rush/src:ro
+      - ./module.xml:/rush/module.xml:ro
+    environment:
+      ISC_DATA_DIRECTORY: /external/dur
+      SNAPSHOT_DATE: ${SNAPSHOT_DATE:-2026-12-11}
+      HUMIDITY_THRESHOLD: ${HUMIDITY_THRESHOLD:-75}
+  gateway:
+    image: containers.intersystems.com/intersystems/webgateway:2026.1
+    init: true
+    ports: ["127.0.0.1:52773:80"]
+    environment:
+      ISC_DATA_DIRECTORY: /webgateway-shared/durable
+      ISC_CSP_CONF_FILE: /webgateway-shared/CSP.conf
+      ISC_CSP_INI_FILE: /webgateway-shared/CSP.ini
+    volumes:
+      - ./.runtime/ce/webgateway:/webgateway-shared
+  weather:
+    image: python:3.12-slim
+    volumes: ["./weather:/weather:ro"]
+    command: python /weather/server.py
+  mcp:
+    build: ./mcp_server
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      SCO_URL: http://gateway/rush
+      SCO_PASSWORD: ${SCO_PASSWORD:-SYS}
+      READ_ONLY: ${READ_ONLY:-true}
