@@ -11,8 +11,10 @@ ClassMethod Web() As %Status
 
 ClassMethod Run() As %Status
 {
-    set ^Rush("today")=$system.Util.GetEnviron("SNAPSHOT_DATE")
-    set ^Rush("limit")=+$system.Util.GetEnviron("HUMIDITY_THRESHOLD")
+    set today=$system.Util.GetEnviron("SNAPSHOT_DATE")
+    set threshold=$system.Util.GetEnviron("HUMIDITY_THRESHOLD")
+    do ..Validate(today,threshold)
+    set ^Rush("today")=today,^Rush("limit")=+threshold
     if '$get(^Rush("loaded")) {
         tstart
         try {
@@ -31,6 +33,20 @@ ClassMethod Run() As %Status
     set sc=##class(Rush.Analytics).Register(1)
     if 'sc quit sc
     set ^Rush("dirty")=1
-    quit ##class(Rush.Weather).Attach()
+    set previous=+$get(^Rush("polls"))
+    set sc=##class(Rush.Weather).Attach()
+    if 'sc quit sc
+    for i=1:1:90 quit:+$get(^Rush("polls"))>previous  hang 1
+    if +$get(^Rush("polls"))=previous quit $$$ERROR($$$GeneralError,"Weather service timed out. Check SC Event Log.")
+    quit 1
+}
+
+ClassMethod Validate(today As %String, threshold As %String) [ Language = python ]
+{
+    from datetime import date
+    if date.fromisoformat(today).isoformat() != today:
+        raise ValueError("SNAPSHOT_DATE must be YYYY-MM-DD")
+    if not str(threshold).isdigit() or not 0 <= int(threshold) <= 100:
+        raise ValueError("HUMIDITY_THRESHOLD must be an integer from 0 to 100")
 }
 }

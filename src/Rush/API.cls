@@ -31,11 +31,11 @@ ClassMethod Create() As %Status
 {
     try {
         set obj={}.%FromJSON(%request.Content)
+        set valid=(obj.%GetTypeOf("location")="string")&&(obj.%GetTypeOf("description")="string")
     } catch ex {
-        set %response.Status="400 Bad Request"
-        quit
+        set valid=0
     }
-    if '$isobject($get(obj)) quit 1
+    if '$get(valid) quit ..Send("{""error"":""Expected JSON strings for location and description""}")
     quit ..Send(##class(Rush.Service).Query("create_issue",^Rush("today"),^Rush("limit"),"",obj.location,obj.description))
 }
 

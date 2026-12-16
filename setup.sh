@@ -41,7 +41,8 @@ for ((i=0;i<180;i++)); do
 done
 [[ $i -lt 180 ]] || { docker compose logs --tail 40 sco; exit 1; }
 docker compose cp .runtime/zpm.xml sco:/tmp/zpm.xml
-session %SYS <<'IRIS' | tee .runtime/ipm.log
+echo "Installing IPM (details in .runtime/ipm.log)"
+session %SYS <<'IRIS' > .runtime/ipm.log
 do ##class(Security.Users).UnExpireUserPasswords("*")
 if '##class(%RoutineMgr).UserType("test.ZPM") do $system.OBJ.Load("/tmp/zpm.xml","ck")
 halt
@@ -52,7 +53,8 @@ zn "SC"
 zpm "load /rush"
 halt
 IRIS
-grep -q 'Activate SUCCESS' .runtime/install.log
+grep -q 'Activate SUCCESS' .runtime/install.log || { tail .runtime/ipm.log; exit 1; }
+echo "Loading snapshot, building cubes and waiting for the next weather poll"
 session SC <<'IRIS' | tee .runtime/data.log
 set sc=##class(Rush.Install).Run() do $system.Status.DisplayError(sc) if sc write "RUSH READY"
 halt

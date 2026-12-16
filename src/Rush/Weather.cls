@@ -12,7 +12,7 @@ Method OnProcessInput(pInput As %RegisteredObject, Output pOutput As %Registered
             if 'sc throw ##class(%Exception.StatusException).CreateFromStatus(sc)
             kill ^Rush("dirty")
         }
-        set ^Rush("polls")=$increment(^Rush("count"))
+        set count=$increment(^Rush("polls"))
     } catch ex {
         set sc=ex.AsStatus()
     }
@@ -52,8 +52,6 @@ ClassMethod Poll(today As %String, threshold As %Integer) [ Language = python ]
                     str(uuid.uuid4()),f"{day} humidity {rh}% exceeds {threshold}%. Check dry storage.",site,key)
         iris.tcommit()
     except Exception:
-        import traceback
-        print(traceback.format_exc(),flush=True)
         iris.trollback()
         raise
 }
