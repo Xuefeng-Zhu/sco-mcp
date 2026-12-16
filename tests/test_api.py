@@ -85,8 +85,8 @@ class TestWarehouse(unittest.TestCase):
     def test_priorities(self):
         result = api("do_this_first")
         self.assertEqual(result["actions"], [
+            "Call Cocoa Ridge Chocolatiers to confirm 440 packs of PART001 (23 orders at stake)",
             "Review 410 PART010 units expiring 2026-12-12",
-            "Call North Pole Confections (55.6% on time)",
             "Check LOC-WARE-001 on 2026-12-14 (89% RH)",
         ])
         self.assertEqual(result, api("do_this_first"))

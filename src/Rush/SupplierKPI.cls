@@ -1,4 +1,4 @@
-/// Present RushOnTime by supplier in the same order as Sam's call list.
+/// Present RushOnTime by supplier by historical on-time rate.
 Class Rush.SupplierKPI Extends %DeepSee.KPI
 {
 XData KPI [ XMLNamespace = "http://www.intersystems.com/deepsee/kpi" ]

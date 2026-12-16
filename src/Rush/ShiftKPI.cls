@@ -24,11 +24,15 @@ Method %OnExecute() As %Status
     &sql(SELECT COUNT(*) INTO :alerts FROM SC_Data.Issue
          WHERE status='open' AND issueCategory='Humidity' AND source='RushWeather')
     if SQLCODE<0 quit $$$ERROR($$$GeneralError,"Cannot read humidity Issues")
-    set ..%seriesCount=4
+    set plan={}.%FromJSON(##class(Rush.Service).Query("simulate_replenishment",today,limit))
+    set action="Review stock"
+    if plan.calls.%Size() set action="Call "_plan.calls.%Get(0).name
+    set ..%seriesCount=5
     do ..Row(1,"Expiring stock",$select(stock.units:stock.percent_"%",1:"n/a"),$fnumber(stock.expiring,",")_" units","To "_stock.through,"Review lots")
-    do ..Row(2,"Late sales orders",late.count,"Overdue","As of "_today,"Call customers")
+    do ..Row(2,"Late sales orders",late.count,late."fully_shipped"_" shipped","As of "_today,(late.partial+late.unshipped)_" to finish")
     do ..Row(3,"High humidity",days,"Above "_limit_"%","Next 7 days","Check forecast")
     do ..Row(4,"Open alerts",alerts,"Dry storage","Open","Inspect stock")
+    do ..Row(5,"Monday blocked",plan.blocked,plan.gap_" packs short","By "_plan."ship_by",action)
     quit 1
 }
 

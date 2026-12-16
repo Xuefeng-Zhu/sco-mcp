@@ -36,10 +36,13 @@ ClassMethod VerifyBuild() As %Boolean [ Language = python ]
         raise ValueError("Missing SCO Data Integration batch")
     spec = json.loads(iris.cls("Rush.API").CurrentSpec())
     paths = spec["paths"]
-    if len(paths) != 8 or "security" in spec or any(set(item) != {"get"} for item in paths.values()):
+    if len(paths) != 9 or "security" in spec or any(set(item) != {"get"} for item in paths.values()):
         raise ValueError("Unexpected public API surface")
     if [p["name"] for p in paths["/next_lot"]["get"]["parameters"]] != ["product", "location", "today"]:
         raise ValueError("Missing next_lot query metadata")
+    trial = json.loads(iris.cls("Rush.Service").Query("simulate_replenishment","2026-12-11",75,"","","",0,"committed","20"))
+    if trial["blocked"] != 13 or trial["additional_ready"] != 10:
+        raise ValueError("Unexpected Monday allocation")
     from datetime import date
     summarize = runpy.run_path("/rush/src/humidity.py")["summarize"]
     rows = summarize(date(2026, 12, 11), 75, {"LOC-WARE-001"})

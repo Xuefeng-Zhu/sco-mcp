@@ -11,6 +11,7 @@ XData UrlMap
 <Route Url="/" Method="GET" Call="Home"/>
 <Route Url="/deepsee.png" Method="GET" Call="Preview"/>
 <Route Url="/api/do_this_first" Method="GET" Call="DoThisFirst"/>
+<Route Url="/api/simulate_replenishment" Method="GET" Call="SimulateReplenishment"/>
 <Route Url="/api/next_lot" Method="GET" Call="NextLot"/>
 <Route Url="/api/supplier_on_time" Method="GET" Call="SupplierOnTime"/>
 <Route Url="/api/expiring_inventory" Method="GET" Call="ExpiringInventory"/>
@@ -36,10 +37,20 @@ ClassMethod Preview() As %Status
 }
 
 /// Rank the next three warehouse actions
-/// Take at most three, skipping missing risks in this order. Review the earliest positive lot expiring today through day 21 (tie by ID), call the lowest on-time supplier with delays (tie by supplier ID), check peak above-threshold humidity (earliest day then site), follow up the oldest overdue order (tie by ID).
+/// Take at most three, skipping missing risks in this order. Confirm the inbound candy cane shipment that could unlock the most committed orders by Monday (earliest commitment then shipment ID), review the earliest positive lot expiring today through day 21 (tie by ID), check peak above-threshold humidity (earliest day then site), follow up the oldest overdue order (tie by ID).
 ClassMethod DoThisFirst() As %Status
 {
     quit ..Read("do_this_first")
+}
+
+/// Simulate Monday replenishment
+/// Add eligible PART001 packs at LOC-WARE-001. Compare whole orders through next Monday against stock alone. Supplier alternatives each start at zero extra packs. No writes.
+/// @query {"name":"extra_packs","required":false,"schema":{"type":"integer","minimum":0,"maximum":99999,"default":0},"example":20,"description":"Additional usable 12-count candy cane packs."}
+/// @query {"name":"basis","required":false,"schema":{"type":"string","enum":["committed","requested"],"default":"committed"},"example":"committed","description":"Ship date used to select and sort orders."}
+ClassMethod SimulateReplenishment() As %Status
+{
+    set basis=$get(%request.Data("basis",1),"committed"),packs=$get(%request.Data("extra_packs",1),"0")
+    quit ..Send(##class(Rush.Service).Query("simulate_replenishment",^Rush("today"),^Rush("limit"),"","","",0,basis,packs))
 }
 
 /// Pick the next eligible lot
@@ -67,7 +78,7 @@ ClassMethod ExpiringInventory() As %Status
 }
 
 /// Find overdue orders
-/// Non-closed orders past the committed day and the five oldest.
+/// Non-closed orders past the committed day by fulfillment status and the five oldest.
 ClassMethod LateSalesOrders() As %Status
 {
     quit ..Read("late_sales_orders")
