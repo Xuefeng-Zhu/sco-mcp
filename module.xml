@@ -3,7 +3,7 @@
   <Document name="sco-mcp.ZPM">
     <Module>
       <Name>sco-mcp</Name>
-      <Version>1.1.0</Version>
+      <Version>1.2.0</Version>
       <Packaging>module</Packaging>
       <SourcesRoot>src</SourcesRoot>
       <Resource Name="SC.Data.RushForecast.CLS"/>

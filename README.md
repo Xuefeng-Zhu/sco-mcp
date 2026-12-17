@@ -4,7 +4,9 @@
 
 On December 11, Sam is **50 candy cane packs short** for Monday. A delivery could bring all 140 orders within reach. If Sam also holds the first eligible gingerbread lot for inspection, only **133** are ready. [Ask SCO MCP in your browser](https://sco-mcp.developer.iris-cloud.app/rush/#ask) to see the evidence from InterSystems Supply Chain Orchestrator. No login or chat client required.
 
-[Try the plan](https://sco-mcp.developer.iris-cloud.app/rush/#rescue) · [Watch the original walkthrough](https://youtu.be/kRwZiHrUXfs) · [Run from GitHub](#clean-install) with `./setup.sh` on x86-64 Linux and Docker Compose v2.
+[Try the plan](https://sco-mcp.developer.iris-cloud.app/rush/#rescue) · [Watch the full demo (4:30)](https://youtu.be/BZcoOkhq_qc) · [Run from GitHub](#clean-install) with `./setup.sh` on x86-64 Linux and Docker Compose v2.
+
+Jump to [supplier delays](https://youtu.be/BZcoOkhq_qc?t=15), [lot selection](https://youtu.be/BZcoOkhq_qc?t=50), [humidity and Data Integration](https://youtu.be/BZcoOkhq_qc?t=85), [live weather](https://youtu.be/BZcoOkhq_qc?t=120), [DeepSee](https://youtu.be/BZcoOkhq_qc?t=150), [MCP](https://youtu.be/BZcoOkhq_qc?t=175) or the [Monday Rescue Plan](https://youtu.be/BZcoOkhq_qc?t=200).
 
 ## Three-minute guide for judges
 
@@ -21,7 +23,7 @@ On December 11, Sam is **50 candy cane packs short** for Monday. A delivery coul
 3. **SCO Data Integration.** [Inspect the humidity response](https://sco-mcp.developer.iris-cloud.app/rush/api/humidity_risk). Under `integration`, follow seven readings through `Rush.MapForecast` into `SC.Data.RushForecast`. The `RushHumidDays` KPI counts days **above** 75%. December 12 is exactly 75%, so it stays normal.
 4. **MCP.** Connect a Streamable HTTP client to `https://sco-mcp.developer.iris-cloud.app/rush/mcp` and ask “How many more orders can I fill with 20 extra packs by Monday?” Expect **10**. [Compare REST](https://sco-mcp.developer.iris-cloud.app/rush/api/simulate_replenishment?extra_packs=20) or [run the MCP command](https://github.com/Xuefeng-Zhu/sco-mcp#try-mcp-with-curl).
 
-**Try an inspection.** On the [public dashboard](https://sco-mcp.developer.iris-cloud.app/rush/#alerts), choose **Simulate inspection** for December 14. Open issues fall from three to two while high-humidity days stay at three. **Reset simulation** restores the list. Only this tab changes. For a real SCO closure, run `./setup.sh` from [GitHub main](https://github.com/Xuefeng-Zhu/sco-mcp#clean-install) and [record the inspection](https://github.com/Xuefeng-Zhu/sco-mcp#native-deepsee-dashboard-and-inspections). These additions postdate IPM 1.1.0.
+**Try an inspection.** On the [public dashboard](https://sco-mcp.developer.iris-cloud.app/rush/#alerts), choose **Simulate inspection** for December 14. Open issues fall from three to two while high-humidity days stay at three. **Reset simulation** restores the list. Only this tab changes. For a real SCO closure, run `./setup.sh` from [GitHub main](https://github.com/Xuefeng-Zhu/sco-mcp#clean-install) and [record the inspection](https://github.com/Xuefeng-Zhu/sco-mcp#native-deepsee-dashboard-and-inspections).
 
 [Try the API](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) · [Tableau supplier report](https://public.tableau.com/app/profile/frank.zhu7691/viz/SCOMCPSamsMondaySupplierCallList/Dashboard1) · [Clean install](#clean-install) · [Bonus Table](#bonus-table)
 
@@ -80,7 +82,7 @@ The protected rules start from Date & ID with the same hold and zero added packs
 
 ## Native DeepSee dashboard and inspections
 
-These two features are available on GitHub `main` after the 1.1.0 release. Use the [clean install](#clean-install) below. The public demo offers a [screenshot of the native viewer](src/deepsee.png) and keeps all nine live tools read-only.
+For the native dashboard and persistent inspections, use the [clean install](#clean-install) below. The public demo offers a [screenshot of the native viewer](src/deepsee.png) and keeps all nine live tools read-only.
 
 1. Open [Warehouse dispatch](http://localhost:52773/rush/). Select **Open the native DeepSee dashboard** at the bottom. Log in to [Rush/Dispatch](http://localhost:52773/csp/sc/_DeepSee.UserPortal.DashboardViewer.zen?DASHBOARD=Rush/Dispatch.dashboard) with the local starter account `superuser` / `SYS` if prompted.
 2. **Warehouse checks** shows 23 blocked orders, a 50-pack shortage and the first supplier to call. Of the 89 orders past committed delivery, 78 have shipped in full. Track those deliveries and finish the remaining 11 (9 partial and 2 unshipped).
@@ -197,9 +199,9 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 
 ### Verify the SCO components with IPM
 
-[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. The published 1.1.0 package includes the automatic documentation classes and zone history. It predates the native dashboard, inspection workflow, forecast pipeline, Open-Meteo option and Monday Rescue Plan. An IPM-only install does not provision the dataset or start the web stack. For a working dashboard, run `./setup.sh` from a clean clone. It mounts the Python helpers, Swagger assets and CSV under `/rush/src`, imports the contest data and starts the gateway and weather service.
+[The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. Version 1.2.0 adds the native dashboard, inspection workflow, forecast pipeline, Open-Meteo option and Monday Rescue Plan. An IPM-only install does not provision the dataset or start the web stack. For a working dashboard, run `./setup.sh` from a clean clone. It mounts the Python helpers, Swagger assets and CSV under `/rush/src`, imports the contest data and starts the gateway and weather service.
 
-Local setup loads the checkout with `zpm "load /rush"`. Skip registry installation there. On a separate fresh instance, open an IRIS terminal in **SC** and run `zpm "repo -list"`. If the community registry is missing, add it once with the first command below. The search should find [sco-mcp 1.1.0](https://pm.community.intersystems.com/packages/sco-mcp/). If it does not, check HTTPS connectivity from IRIS and confirm that the repository is enabled in SC.
+Local setup loads the checkout with `zpm "load /rush"`. Skip registry installation there. On a separate fresh instance, open an IRIS terminal in **SC** and run `zpm "repo -list"`. If the community registry is missing, add it once with the first command below. The search should find [sco-mcp 1.2.0](https://pm.community.intersystems.com/packages/sco-mcp/). If it does not, check HTTPS connectivity from IRIS and confirm that the repository is enabled in SC.
 
 ```objectscript
 zpm "repo -n community -remote -url https://pm.community.intersystems.com/ -publish 0"
@@ -210,7 +212,7 @@ write ##class(%Dictionary.ClassDefinition).%ExistsId("Rush.API"),!
 write ##class(%Dictionary.ClassDefinition).%ExistsId("Rush.AutoDocs"),!
 ```
 
-Look for `sco-mcp` version `1.1.0` and a result of `1` for both class checks. With the full stack running, open **API docs** and run `GET /next_lot` for `PART004` at `LOC-WARE-001`. On the December 11 snapshot, Sam should pick 93 units expiring January 4, 2027.
+Look for `sco-mcp` version `1.2.0` and a result of `1` for both class checks. With the full stack running, open **API docs** and run `GET /next_lot` for `PART004` at `LOC-WARE-001`. On the December 11 snapshot, Sam should pick 93 units expiring January 4, 2027.
 
 ### Open-Meteo
 
@@ -263,12 +265,12 @@ curl -u superuser:SYS http://localhost:52773/api/SC/scmodel/v1/objects/RushForec
 | Build Your Own Dataset | [63 synthetic zone readings](src/data/warehouse-humidity.csv) · [inspection ranking](docs/humidity-history.md) · [seven-day forecast](weather/server.py) · [live results](https://sco-mcp.developer.iris-cloud.app/rush/api/humidity_risk) | +3 |
 | Embedded Python | [Transactional import](src/Rush/Import.cls), [weather ingestion](src/Rush/Weather.cls) and [shared queries](src/Rush/Service.cls) | +3 |
 | Docker Container Usage | [Clean install and verification](#clean-install) with four services in [compose.yaml](compose.yaml) | +2 |
-| IPM Package Deployment | [sco-mcp 1.1.0 on the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) · [Open Exchange](https://openexchange.intersystems.com/package/SCO-MCP) · [Installation and verification](#verify-the-sco-components-with-ipm) · [module.xml](module.xml) | +2 |
+| IPM Package Deployment | [sco-mcp 1.2.0 on the community registry](https://pm.community.intersystems.com/packages/sco-mcp/) · [Open Exchange](https://openexchange.intersystems.com/package/SCO-MCP) · [Installation and verification](#verify-the-sco-components-with-ipm) · [module.xml](module.xml) | +2 |
 | Implement an InterSystems Community Idea — [DPI-I-767](https://ideas.intersystems.com/ideas/DPI-I-767) (Community Opportunity) | [Rush.AutoDocs](src/Rush/AutoDocs.cls) generates [OpenAPI](https://sco-mcp.developer.iris-cloud.app/rush/api/openapi.json) from installed routes and method metadata. Sam can test the 21-day cutoff in [Swagger UI](https://sco-mcp.developer.iris-cloud.app/rush/api/docs). [Reproduce a route change](docs/automatic-api-docs.md) · [Tests](tests/test_autodocs.py) · [Independent library API check](tests/library_docs.py) | +4 |
 | Find a Bug in Supply Chain Orchestrator | [#91 Scenario Analysis API: PATCH returns 404 for a template without validation](https://github.com/intersystems-community/sco-bug-reports/issues/91), [#92 Deleting a validation rule leaves a stale template mapping that PATCH rejects](https://github.com/intersystems-community/sco-bug-reports/issues/92), [#93 Transformation rule PUT rejects the empty preprocessor returned by GET](https://github.com/intersystems-community/sco-bug-reports/issues/93). The contest caps bug points at 3, subject to review. | +3 |
 | Online Demo | [Warehouse dispatch on InterSystems Developer Cloud](https://sco-mcp.developer.iris-cloud.app/rush/) · [Interactive API docs](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) · [MCP connection instructions](#online-demo-intersystems-developer-cloud) | +2 |
 | First Article on Developer Community | [Which Lot Ships Today? Teaching an AI Agent to Read InterSystems Supply Chain Orchestrator](https://community.intersystems.com/post/which-lot-ships-today-teaching-ai-agent-read-intersystems-supply-chain-orchestrator) | +2 |
 | Second Article on Developer Community | [Chinese translation: 今天该发哪一批货？教 AI Agent 读懂 InterSystems Supply Chain Orchestrator](https://cn.community.intersystems.com/post/%E4%BB%8A%E5%A4%A9%E8%AF%A5%E5%8F%91%E5%93%AA%E4%B8%80%E6%89%B9%E8%B4%A7%EF%BC%9F%E6%95%99-ai-agent-%E8%AF%BB%E6%87%82-intersystems-supply-chain-orchestrator) | +1 |
 | Business Intelligence Visualization (Tableau) | [Tableau Public report: Sam's Monday supplier call list](https://public.tableau.com/app/profile/frank.zhu7691/viz/SCOMCPSamsMondaySupplierCallList/Dashboard1) (click a supplier to filter its late shipments and call list), built on the `Rush_BI` views via the [extract](bi/data/sam-monday.xlsx); [connection guide](bi/README.md) | +3 |
-| Video | [SCO MCP: Which Lot Ships Today? A Holiday Rush Demo (YouTube, 3 min)](https://youtu.be/kRwZiHrUXfs) | +3 |
+| Video | [SCO MCP · Can Sam Ship All 140 Orders on Monday? (YouTube, 4:30)](https://youtu.be/BZcoOkhq_qc) | +3 |
 | Complete the Survey | Completed on 2026-12-16 ([SCO contest questionnaire](https://forms.cloud.microsoft/r/AGuRKF5Jpn)) | +1 |
