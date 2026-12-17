@@ -44,4 +44,4 @@ RUN iris start IRIS quietly \
 EXPOSE 52773
 
 LABEL org.opencontainers.image.source="https://github.com/Xuefeng-Zhu/sco-mcp" \
-      org.opencontainers.image.version="1.1.0"
+      org.opencontainers.image.version="1.2.0"
