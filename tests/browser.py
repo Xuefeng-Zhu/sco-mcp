@@ -14,7 +14,7 @@ with sync_playwright() as p:
     assert "2027-01-04" in page.locator("output").inner_text()
     page.screenshot(path="dashboard.jpg",type="jpeg",full_page=True,quality=85)
     page.set_viewport_size({"width":375,"height":812})
-    page.fill("input","NONE")
+    page.fill("#lotPicker input","NONE")
     page.click("form button")
     page.get_by_text("No eligible lot for NONE").wait_for(timeout=4000)
     assert page.evaluate("document.body.scrollWidth <= innerWidth")

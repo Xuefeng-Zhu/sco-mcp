@@ -51,6 +51,12 @@ class TestAutoDocs(unittest.TestCase):
                 self.assertEqual(op["operationId"], path[1:])
                 self.assertEqual("401" in op["responses"], not live)
                 self.assertIn("today", op["responses"]["200"]["content"]["application/json"]["schema"]["required"])
+            sim = routes["/simulate_replenishment"]["get"]
+            curve, = [p for p in sim["parameters"] if p["name"] == "curve"]
+            self.assertEqual(curve["schema"]["enum"], [0,1])
+            response = sim["responses"]["200"]["content"]["application/json"]["schema"]
+            self.assertIn("curve", response["properties"])
+            self.assertNotIn("curve", response["required"])
             params = routes["/next_lot"]["get"]["parameters"]
             self.assertEqual([p["example"] for p in params], ["PART004", "LOC-WARE-001", "2026-12-11"])
 

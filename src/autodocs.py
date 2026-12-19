@@ -52,7 +52,7 @@ def operation(handler, method, path, metadata, schemas, public):
 
 def generate(routes, methods, *, title, server=".", prefix="", schemas=None, public=False, readonly=False):
     """Discover explicit Route entries. Only the configured API subtree is documented."""
-    spec = {"openapi": "3.0.3", "info": {"title": title, "version": "1.2.0"},
+    spec = {"openapi": "3.0.3", "info": {"title": title, "version": "1.2.1"},
             "servers": [{"url": server}], "paths": {}}
     if not public:
         spec["components"] = {"securitySchemes": {"basicAuth": {"type": "http", "scheme": "basic"}}}

@@ -33,6 +33,14 @@ with sync_playwright() as pw:
         assert wire["request"]["method"]=="tools/call" and not wire["response"]["result"]["isError"]
     assert len(requests)==4
     expect(page.locator("#counts")).to_contain_text("117 of 140")
+    page.locator("#goal").fill("120")
+    expect(page.locator("#targets")).to_contain_text("+5 packs")
+    page.locator("#goal").fill("135")
+    page.get_by_role("button",name="Max protected +33 packs").click()
+    expect(page.locator("#counts")).to_contain_text("135 of 140")
+    page.get_by_role("button",name="Date & ID +5 → +6").click()
+    expect(page.locator("#clients")).to_contain_text("CUST005")
+    expect(page.locator("#clients")).to_contain_text("CUST008")
     page.locator('[data-packs="6"]').click()
     for policy,ready in zip(["priority","same_day","most_orders"],[119,121,122]):
         page.locator(f'[data-strategy="{policy}"]').click()
@@ -49,6 +57,7 @@ with sync_playwright() as pw:
     page.locator("#hold").select_option(index=1)
     expect(page.locator("#counts")).to_contain_text("133 of 140")
     expect(page.locator("#holdImpact")).to_contain_text("7 lost")
+    expect(page.locator("#targets button:disabled")).to_have_count(3)
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     with page.expect_download() as download:
         page.locator("#download").click()

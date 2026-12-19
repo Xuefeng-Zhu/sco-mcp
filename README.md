@@ -2,6 +2,8 @@
 
 ## TL;DR
 
+**Why can one more pack delay a customer?** Open the [Monday plan](https://sco-mcp.developer.iris-cloud.app/rush/#rescue) and select **Date & ID +5 → +6** below the chart. The queue falls from 120 to 119 ready. Inspect the affected customers, then set **Target orders** to **135**. The first two rules need 35 packs. **Max protected** needs 33. Select its result to check which promises change.
+
 On December 11, Sam is **50 candy cane packs short** for Monday. A delivery could bring all 140 orders within reach. If Sam also holds the first eligible gingerbread lot for inspection, only **133** are ready. [Ask SCO MCP in your browser](https://sco-mcp.developer.iris-cloud.app/rush/#ask) to see the evidence from InterSystems Supply Chain Orchestrator. No login or chat client required.
 
 [Try the plan](https://sco-mcp.developer.iris-cloud.app/rush/#rescue) · [Watch the full demo (4:30)](https://youtu.be/BZcoOkhq_qc) · [Run from GitHub](#clean-install) with `./setup.sh` on x86-64 Linux and Docker Compose v2.
@@ -61,6 +63,14 @@ The [planner](src/rescue.py) simulates which orders Sam can pack at `LOC-WARE-00
 3. Compare each undelivered candy cane shipment due by Monday against the same starting stock. Rank by extra whole orders ready, then earliest commitment and shipment ID. Show one shipment per supplier. Several alternatives cover the same orders, so their benefits cannot be added.
 
 Sam should confirm whether at least 50 usable packs can arrive from Cocoa Ridge by Monday. The simulation assumes additional packs pass inspection and are available before packing. It excludes unconfirmed receipts, transport time and labor limits. It never places a purchase order, changes inventory or promises delivery. [Independent CSV checks](tests/test_rescue.py) verify all eight scenarios.
+
+### Find the first quantity that works
+
+The [planner](src/rescue.py) evaluates all 51 whole quantities from 0 through 50 against the same inventory and Monday order list. The browser requests this comparison with `GET /rush/api/simulate_replenishment?curve=1`. The default API response and the nine public MCP tools retain their existing payloads. A different date basis or inspection hold loads a new curve.
+
+- Click a point or focus the chart and use the arrow keys. The selected rule determines the order list. Each step marked below the chart shows who now waits compared with **one fewer pack**. At +6, CUST005 and CUST008 each lose one ready order while one different order becomes ready.
+- Set an order target. Each button scans from zero for the first qualifying quantity. A later quantity can produce fewer complete orders. **Out of range** means no quantity through 50 meets the target with these settings.
+- Compare rules at the **same quantity**. At +20, Max protected adds four orders and defers two relative to Date & ID. Review the customer IDs and ship dates before changing the plan. The export captures the chosen single scenario.
 
 ### Allocation, holds and shipment delays
 
@@ -198,6 +208,8 @@ Set `SNAPSHOT_DATE=2026-12-11` and `HUMIDITY_THRESHOLD=75` in a local `.env` to 
 [Open the live documentation](https://sco-mcp.developer.iris-cloud.app/rush/api/docs) to check the lot decision with two different ship dates. The [Rush.AutoDocs base class](src/Rush/AutoDocs.cls) discovers routes and typed parameters from the installed IRIS dictionary on every schema request. Recompiling a dispatch class changes the next response. The [reproduction guide](docs/automatic-api-docs.md) includes a second example that inherits the docs page with no explicit docs routes.
 
 ### Verify the SCO components with IPM
+
+The source checkout is 1.2.1 and includes the optional curve query. The published IPM verification below covers 1.2.0. Use the checkout and its bundled dashboard together to test the new chart.
 
 [The module](module.xml) installs the Rush classes and registers `/rush` in the **SC** namespace. Use a disposable SCO Community 1.7.3 instance with IPM enabled in SC. Version 1.2.0 adds the native dashboard, inspection workflow, forecast pipeline, Open-Meteo option and Monday Rescue Plan. An IPM-only install does not provision the dataset or start the web stack. For a working dashboard, run `./setup.sh` from a clean clone. It mounts the Python helpers, Swagger assets and CSV under `/rush/src`, imports the contest data and starts the gateway and weather service.
 

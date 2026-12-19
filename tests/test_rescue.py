@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 from test_api import api, source
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from rescue import simulate
+from rescue import simulate, strategy_curve, STRATEGIES
 
 
 class Rescue(unittest.TestCase):
@@ -27,6 +27,38 @@ class Rescue(unittest.TestCase):
                          [("1",2),("2",2),("4",1)])
         self.assertEqual(stock["PART001"], 0)
         self.assertFalse(simulate([], stock, inbound, 5)["calls"])
+
+    def test_curve_keeps_non_monotone_steps_and_customer_ids(self):
+        # With three packs the earlier, larger order displaces both small ones.
+        orders = [(uid, "2026-12-14", Counter(PART001=n))
+                  for uid, n in [("B", 1), ("A", 3), ("C", 1)]]
+        stock = Counter()
+        curve = strategy_curve(orders, stock, {"A":"north", "B":"east", "C":"west"})
+        points = curve["points"]
+        self.assertEqual([r["packs"] for r in points], list(range(51)))
+        self.assertEqual([r["priority"] for r in points[:4]], [0,1,2,1])
+        self.assertEqual(points[3]["drops"], {"priority":["B","C"]})
+        self.assertEqual(curve["orders"]["B"]["customer"], "east")
+        for point in points:
+            comparison = simulate(orders.copy(), stock, [], point["packs"])["comparison"]
+            self.assertEqual([point[k] for k in STRATEGIES], [p["ready"] for p in comparison])
+        self.assertFalse(stock)
+        self.assertEqual(orders[0][0], "B")
+
+    def test_curve_honors_non_candy_constraints(self):
+        orders = [("A","2026-12-14",Counter(PART001=1, PART004=1))]
+        held = strategy_curve(orders, Counter(), {"A":"north"})
+        self.assertTrue(all(p[k] == 0 for p in held["points"] for k in STRATEGIES))
+        self.assertFalse(strategy_curve([],Counter(),{})["orders"])
+
+    def test_live_curve(self):
+        self.assertNotIn("curve", api("simulate_replenishment"))
+        curve = api("simulate_replenishment", curve=1)["curve"]
+        points = curve["points"]
+        self.assertEqual([next(p["packs"] for p in points if p[k]>=135) for k in STRATEGIES],
+                         [35,35,33])
+        self.assertEqual({curve["orders"][uid]["customer"] for uid in points[6]["drops"]["priority"]},
+                         {"CUST005","CUST008"})
 
     def test_pinned_orders(self):
         monday = date(2026,12,14)

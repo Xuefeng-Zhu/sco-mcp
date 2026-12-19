@@ -40,9 +40,15 @@ ClassMethod VerifyBuild() As %Boolean [ Language = python ]
         raise ValueError("Unexpected public API surface")
     if [p["name"] for p in paths["/next_lot"]["get"]["parameters"]] != ["product", "location", "today"]:
         raise ValueError("Missing next_lot query metadata")
-    trial = json.loads(iris.cls("Rush.Service").Query("simulate_replenishment","2026-12-11",75,"","","",0,"committed","20"))
+    trial = json.loads(iris.cls("Rush.Service").Query("simulate_replenishment","2026-12-11",75,"","","",0,"committed","20","priority","","1"))
     if trial["blocked"] != 13 or trial["additional_ready"] != 10:
         raise ValueError("Unexpected Monday allocation")
+    points = trial["curve"]["points"]
+    if len(points) != 51 or points[5]["priority"] != 120 or points[6]["priority"] != 119:
+        raise ValueError("Unexpected replenishment curve")
+    rules = ("priority","same_day","most_orders")
+    if [next(p["packs"] for p in points if p[k] >= 135) for k in rules] != [35,35,33]:
+        raise ValueError("Unexpected first quantity for 135 orders")
     from datetime import date
     summarize = runpy.run_path("/rush/src/humidity.py")["summarize"]
     rows = summarize(date(2026, 12, 11), 75, {"LOC-WARE-001"})
