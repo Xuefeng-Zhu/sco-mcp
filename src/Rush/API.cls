@@ -49,11 +49,13 @@ ClassMethod DoThisFirst() As %Status
 /// @query {"name":"basis","required":false,"schema":{"type":"string","enum":["committed","requested"],"default":"committed"},"example":"committed","description":"Ship date used to select and sort orders."}
 /// @query {"name":"strategy","required":false,"schema":{"type":"string","enum":["priority","same_day","most_orders"],"default":"priority"},"description":"Date and ID, smaller candy needs within a date, or maximum count after protecting stock-only orders."}
 /// @query {"name":"hold_lot","required":false,"schema":{"type":"string","default":""},"description":"Optional eligible PART004 lot ID from eligible_lots. Simulate an inspection hold."}
+/// @query {"name":"curve","required":false,"schema":{"type":"integer","enum":[0,1],"default":0},"description":"Include all three readiness curves for 0 through 50 packs and customer IDs for affected orders."}
 ClassMethod SimulateReplenishment() As %Status
 {
     set basis=$get(%request.Data("basis",1),"committed"),packs=$get(%request.Data("extra_packs",1),"0")
     set strategy=$get(%request.Data("strategy",1),"priority"),hold=$get(%request.Data("hold_lot",1))
-    quit ..Send(##class(Rush.Service).Query("simulate_replenishment",^Rush("today"),^Rush("limit"),"","","",0,basis,packs,strategy,hold))
+    set curve=$get(%request.Data("curve",1),"0")
+    quit ..Send(##class(Rush.Service).Query("simulate_replenishment",^Rush("today"),^Rush("limit"),"","","",0,basis,packs,strategy,hold,curve))
 }
 
 /// Pick the next eligible lot

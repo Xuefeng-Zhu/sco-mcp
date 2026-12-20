@@ -894,6 +894,33 @@
             }
           }
         },
+        "curve": {
+          "type": "object",
+          "description": "Optional readiness by extra packs. Each drop lists newly blocked orders compared with one fewer pack.",
+          "required": ["points", "orders"],
+          "properties": {
+            "points": {
+              "type": "array",
+              "minItems": 51,
+              "maxItems": 51,
+              "items": {
+                "type": "object",
+                "required": ["packs", "priority", "same_day", "most_orders", "drops"],
+                "properties": {
+                  "packs": {"type":"integer"},
+                  "priority": {"type":"integer"},
+                  "same_day": {"type":"integer"},
+                  "most_orders": {"type":"integer"},
+                  "drops": {"type":"object","additionalProperties":{"type":"array","items":{"type":"string"}}}
+                }
+              }
+            },
+            "orders": {
+              "type":"object",
+              "additionalProperties":{"type":"object","properties":{"customer":{"type":"string"},"ship_by":{"type":"string","format":"date"}}}
+            }
+          }
+        },
         "comparison": {
           "type": "array",
           "items": {

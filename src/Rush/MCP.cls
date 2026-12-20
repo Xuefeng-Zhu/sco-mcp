@@ -60,7 +60,7 @@ ClassMethod Handle(body As %String) As %String [ Language = python ]
         return reply(rid, {
             "protocolVersion": asked if asked in versions else versions[0],
             "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": {"name": "SCO MCP", "version": "1.2.0"},
+            "serverInfo": {"name": "SCO MCP", "version": "1.2.1"},
             "instructions": "Read-only CrunchCo warehouse tools on InterSystems Supply Chain Orchestrator. Snapshot date 2026-12-11."})
     if method == "ping":
         return reply(rid, {})

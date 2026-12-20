@@ -124,7 +124,30 @@ def simulate(orders, stock, shipments, packs, strategy="priority"):
                 newly_blocked=[uid for uid in after if uid not in before])
 
 
-def plan(rows, snapshot, basis, packs, strategy="priority", hold="", rates=()):
+def strategy_curve(orders, stock, customers):
+    """One inventory snapshot, no writes. Counts can decrease as queues reshuffle."""
+    due = sorted(orders, key=lambda o: (o[1], o[0]))
+    before = allocate(due, stock, 0)
+    points = []
+    affected = set()
+    previous = {}
+    for packs in range(51):
+        point = {"packs": packs, "drops": {}}
+        for rule in STRATEGIES:
+            blocked = set(scenario(due, stock, packs, before, rule))
+            point[rule] = len(due) - len(blocked)
+            affected.update(blocked)
+            if packs and len(blocked) > len(previous[rule]):
+                point["drops"][rule] = sorted(blocked - previous[rule])
+            previous[rule] = blocked
+        points.append(point)
+    return dict(points=points, orders={
+        uid: dict(customer=customers[uid], ship_by=day)
+        for uid, day, _ in due if uid in affected
+    })
+
+
+def plan(rows, snapshot, basis, packs, strategy="priority", hold="", rates=(), curve=False):
     # Next Monday strictly after the snapshot. Shipments are counted through snapshot day.
     monday = snapshot + timedelta(days=7-snapshot.weekday())
     tomorrow = (snapshot + timedelta(days=1)).isoformat()+" 00:00:00"
@@ -139,8 +162,9 @@ def plan(rows, snapshot, basis, packs, strategy="priority", hold="", rates=()):
         WHERE s.status IN ('Shipped','Delivered') AND s.actualShipDate<?
         GROUP BY l.salesOrderLineId""", tomorrow))
     orders = defaultdict(Counter)
-    for uid, promise, request, line, product, qty in rows("""
-        SELECT o.uid,o.committedShipDate,o.requestedShipDate,l.uid,l.productId,l.quantity
+    customers = {}
+    for uid, promise, request, line, product, qty, customer in rows("""
+        SELECT o.uid,o.committedShipDate,o.requestedShipDate,l.uid,l.productId,l.quantity,o.customerId
         FROM SC_Data.SalesOrder o JOIN SC_Data.SalesOrderLine l ON o.uid=l.salesOrderId
         WHERE o.orderStatus IN ('Open','PartialShip') AND (o.committedShipDate<? OR o.requestedShipDate<?)
         """, horizon, horizon):
@@ -148,6 +172,7 @@ def plan(rows, snapshot, basis, packs, strategy="priority", hold="", rates=()):
         remaining = int(qty) - int(shipped.get(line, 0))
         if not due or str(due)[:10] >= horizon[:10] or remaining <= 0:
             continue
+        customers[uid] = customer
         # Components can also be ordered directly.
         for part, count in bom.get(product, {product: 1}).items():
             orders[uid, str(due)[:10]][part] += count * remaining
@@ -182,6 +207,8 @@ def plan(rows, snapshot, basis, packs, strategy="priority", hold="", rates=()):
     due = through(monday)
     stock = supply(monday,hold)
     result = simulate(due,stock,[r[:5] for r in shipments],packs,strategy)
+    if curve:
+        result["curve"] = strategy_curve(due, stock, customers)
     for call in result["calls"]:
         call.update(last_position=positions[call["shipment"]] or None,
                     distance_km=distance(positions[call["shipment"]],location[0][0] if location else None),

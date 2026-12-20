@@ -25,7 +25,7 @@ ClassMethod KPI(weather As %Boolean) As %String
     quit result
 }
 
-ClassMethod Query(action As %String, today As %String, threshold As %Integer, product As %String = "", location As %String = "", description As %String = "", live As %Boolean = 0, basis As %String = "committed", packs As %String = "0", strategy As %String = "priority", hold As %String = "") As %String [ Language = python ]
+ClassMethod Query(action As %String, today As %String, threshold As %Integer, product As %String = "", location As %String = "", description As %String = "", live As %Boolean = 0, basis As %String = "committed", packs As %String = "0", strategy As %String = "priority", hold As %String = "", curve As %String = "0") As %String [ Language = python ]
 {
     import iris, json, uuid
     from datetime import date, timedelta
@@ -63,7 +63,7 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
             return {"error":"Use priority, same_day or most_orders"}
         try:
             return planner["plan"](rows, snapshot, mode, extra, strategy, hold,
-                                   supplier_rates() if action=="simulate_replenishment" else ())
+                                   supplier_rates() if action=="simulate_replenishment" else (), str(curve)=="1")
         except ValueError as exc:
             return {"error":str(exc)}
     result = {"today":today}
@@ -85,6 +85,8 @@ ClassMethod Query(action As %String, today As %String, threshold As %Integer, pr
     elif action == "simulate_replenishment":
         if basis not in ("committed","requested") or not str(packs).isascii() or not str(packs).isdigit() or len(str(packs))>5:
             return json.dumps({"error":"Use committed or requested and 0 to 99999 whole extra_packs"})
+        if str(curve) not in ("0","1"):
+            return json.dumps({"error":"Use curve=0 or curve=1"})
         result.update(rescue(basis, int(packs)))
     elif action == "do_this_first":
         actions = []

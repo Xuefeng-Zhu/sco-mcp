@@ -159,6 +159,25 @@ article,section{padding:16px}.stats{padding:0 8px}
 meter{width:20%}input,button{padding:10px}input{width:120px}
 .week{gap:2px}.week b{font-size:14px}.weather>div{min-width:0}
 }
+#frontier{padding:18px 24px;background:#f7fbfa;border-top:1px solid #dce9e5}
+#frontier[hidden]{display:none}
+#rescue[aria-busy=true] #frontier{opacity:.5;pointer-events:none}
+#curveLayout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr);gap:22px;align-items:center}
+#curvePlot{display:block;width:100%;height:230px;cursor:crosshair;color:var(--ink)}
+#frontier button{font-size:14px;padding:7px 10px;border:1px solid #bedbd2;background:white}
+#frontier button:hover,#frontier button[aria-pressed=true]{background:#d9f4e9;border-color:#247569}
+#targets{display:grid;gap:6px;margin:10px 0}
+#targets button{display:flex;align-items:center;gap:6px;text-align:left}
+#targets b{margin-left:auto}
+#targets button:disabled{cursor:default;color:#586b67;background:#f1f4f4}
+#goal{border:1px solid #90aea8;padding:7px 8px;width:82px;margin-left:8px}
+#dips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--rust)}
+#dips button{color:var(--rust)}
+#clients{font-size:14px;overflow-wrap:anywhere;margin-top:10px;max-height:195px;overflow:auto}
+#clients p{padding:4px 0}
+#clients code{display:block;font-size:12px}
+#frontier small{display:block;margin:5px 0}
+@media(max-width:760px){#curveLayout{grid-template-columns:minmax(0,1fr);gap:14px}#frontier{padding:14px}#curvePlot{height:200px}}
 </style>
 <main>
 <header><div class="mast"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
@@ -230,6 +249,23 @@ meter{width:20%}input,button{padding:10px}input{width:120px}
 </div>
 </div>
 </div>
+<div id="frontier" hidden>
+<h2>How many packs will cover Monday?</h2>
+<small id="curveRead" aria-live="polite"></small>
+<div id="curveLayout">
+<div>
+<svg id="curvePlot" role="slider" tabindex="0" aria-label="Extra candy cane packs" aria-valuemin="0" aria-valuemax="50"></svg>
+<div id="dips"></div>
+</div>
+<div>
+<label for="goal"><b>Target orders</b></label><input id="goal" type="number" min="1" step="1" value="135">
+<small>Choose a rule to apply its first qualifying quantity. Check the total again if the shipment changes.</small>
+<div id="targets" aria-live="polite"></div>
+<small id="targetNote"></small>
+</div>
+</div>
+<div id="clients" aria-live="polite"></div>
+</div>
 <div id="outlookStrip">
 <h2>Four-day shortage outlook</h2>
 <small>Each date starts from the snapshot with your changes. Demand accumulates through that day. No other arrivals assumed.</small>
@@ -299,7 +335,7 @@ async function pick(e) {
   out.textContent = 'Checking stock...'
   el('section form button').disabled = true
   try {
-    const {lot,product,excluded_through} = await get('next_lot?product='+encodeURIComponent(el('input').value.trim()))
+    const {lot,product,excluded_through} = await get('next_lot?product='+encodeURIComponent(el('#lotPicker input').value.trim()))
     out.replaceChildren()
     add(out,'strong',lot ? product+'  |  '+number(lot.quantity)+' units  |  '+lot.location : 'No eligible lot for '+product)
     if (lot) add(out,'code',lot.id)
@@ -402,7 +438,117 @@ function renderExtra(r) {
 }
 let basis='committed', packs=0, revision=0, strategy='priority', hold='', current, weather
 const controls=document.querySelectorAll('[data-basis],[data-packs],[data-strategy]')
+const curves=[
+  ['priority','Date & ID','#a23818',''],
+  ['same_day','Small by date','#4c55ae','7 4'],
+  ['most_orders','Max protected','#05705c','2 4']
+]
+let frontier=null
+const chart=el('#curvePlot'),goal=el('#goal')
+function choosePoint(n,rule=strategy){
+  if (!frontier || el('#rescue').getAttribute('aria-busy')==='true') return
+  packs=Math.max(0,Math.min(50,n))
+  strategy=rule
+  loadPlan()
+}
+function targets(){
+  const parent=el('#targets')
+  parent.replaceChildren()
+  const n=goal.valueAsNumber
+  if(!Number.isInteger(n)||n<1||n>current.orders){
+    el('#targetNote').textContent='Enter a whole number from 1 to '+current.orders+'.'
+    return
+  }
+  for(const [key,name,color] of curves){
+    // The first match must be found by scanning. A larger shipment can block a customer.
+    const hit=frontier.points.find(row=>row[key]>=n)
+    const button=add(parent,'button',name)
+    button.style.borderLeft='5px solid '+color
+    button.setAttribute('aria-pressed',String(key===strategy))
+    add(button,'b',hit ? (hit.packs?'+'+hit.packs+' packs':'Stock only') : 'Out of range')
+    button.disabled=!hit
+    if(hit) button.onclick=()=>choosePoint(hit.packs,key)
+  }
+  el('#targetNote').textContent='Minimum extra packs in the 0–50 range, using the selected dates and inspection hold.'
+}
+function drawChart(){
+  if(!frontier || !chart.clientWidth) return
+  const rows=frontier.points, w=chart.clientWidth, h=chart.clientHeight
+  const lo=Math.min(...rows.flatMap(r=>curves.map(([k])=>r[k])))
+  const hi=Math.max(lo+1,...rows.flatMap(r=>curves.map(([k])=>r[k])))
+  const x=i=>38+i*(w-55)/50, y=v=>h-32-(v-lo)*(h-50)/(hi-lo)
+  chart.replaceChildren()
+  function svg(tag,attrs,label){
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag)
+    for(const [key,val] of Object.entries(attrs)) node.setAttribute(key,val)
+    if(label!==undefined) node.textContent=label
+    chart.append(node)
+  }
+  for(const tick of new Set(Array.from({length:5},(_,i)=>Math.round(lo+(hi-lo)*i/4)))){
+    svg('line',{x1:x(0),x2:x(50),y1:y(tick),y2:y(tick),stroke:'#dae5e2'})
+    svg('text',{x:30,y:y(tick)+4,'font-size':12,'text-anchor':'end',fill:'#42625a'},tick)
+  }
+  for(let i=0;i<=50;i+=10) svg('text',{x:x(i),y:h-10,'font-size':12,'text-anchor':'middle',fill:'#42625a'},i)
+  for(const [key,,color,dash] of curves){
+    svg('polyline',{points:rows.map(r=>x(r.packs)+','+y(r[key])).join(' '),stroke:color,'stroke-dasharray':dash,'stroke-width':key===strategy?3.4:2,fill:'none','stroke-linejoin':'round'})
+    for(const p of rows) if(p.drops[key]) svg('circle',{cx:x(p.packs),cy:y(p[key]),r:4,fill:color,stroke:'white'})
+  }
+  if(packs<=50){
+    svg('line',{x1:x(packs),x2:x(packs),y1:8,y2:h-29,stroke:'#143e37','stroke-dasharray':'3 3'})
+    svg('circle',{cx:x(packs),cy:y(rows[packs][strategy]),r:6,fill:'#103f3b',stroke:'white','stroke-width':2})
+  }
+  chart.setAttribute('aria-valuenow',Math.min(packs,50))
+  chart.setAttribute('aria-valuetext',el('#curveRead').textContent)
+}
+chart.onclick=e=>choosePoint(Math.round((e.clientX-chart.getBoundingClientRect().left-38)*50/(chart.clientWidth-55)))
+chart.onkeydown=e=>{
+  const n=Math.min(50,packs)
+  const steps={ArrowRight:n+1,ArrowUp:n+1,ArrowLeft:n-1,ArrowDown:n-1,Home:0,End:50}
+  if(Object.hasOwn(steps,e.key)){ e.preventDefault(); choosePoint(steps[e.key]) }
+}
+new ResizeObserver(drawChart).observe(chart)
+goal.oninput=()=>{if(frontier) targets()}
+function showCurve(r){
+  el('#frontier').hidden=!frontier
+  if(!frontier) return
+  goal.max=r.orders
+  el('#curveRead').textContent=(packs>50?'Selection outside chart. ':'')+'+'+packs+' extra packs · Ready orders by rule · '+curves.map(([key,label])=>label+' '+r.comparison.find(c=>c.strategy===key).ready).join(' / ')
+  const dips=el('#dips'),clients=el('#clients')
+  dips.replaceChildren()
+  clients.replaceChildren()
+  function list(title,ids){
+    if(!ids.length)return
+    add(clients,'strong',title)
+    for(const id of ids){
+      const item=frontier.orders[id]
+      const row=add(clients,'p',item?item.customer+' · Ship by '+item.ship_by:'Order')
+      add(row,'code',id)
+    }
+  }
+  for(const p of frontier.points){
+    for(const [key,label] of curves){
+      if(!p.drops[key])continue
+      if(!dips.childElementCount) add(dips,'span','More packs, fewer ready')
+      const i=p.packs
+      const b=add(dips,'button',label+' +'+(i-1)+' → +'+i)
+      b.onclick=()=>choosePoint(i,key)
+      if(packs===i && strategy===key) list('Now waiting vs +'+(i-1)+' packs ('+frontier.points[i-1][key]+' → '+p[key]+' ready)',p.drops[key])
+    }
+  }
+  if(!dips.childElementCount) dips.textContent='Ready orders never decrease across these quantities.'
+  const choice=r.comparison.find(c=>c.strategy===strategy)
+  list('Now waiting compared with Date & ID',choice.displaced)
+  list('Newly ready compared with Date & ID',choice.gained)
+  if(!clients.childElementCount) clients.textContent='No change in customers compared with Date & ID at this quantity.'
+  targets()
+  drawChart()
+}
 async function loadPlan() {
+  const signature=JSON.stringify([basis,hold])
+  if(frontier?.signature!==signature){
+    frontier=null
+    el('#frontier').hidden=true
+  }
   const ticket=++revision
   const panel=el('#rescue')
   panel.setAttribute('aria-busy','true')
@@ -413,13 +559,22 @@ async function loadPlan() {
   }
   try {
     const query=new URLSearchParams({basis,extra_packs:packs,strategy,hold_lot:hold})
+    if(!frontier) query.set('curve','1')
     const r=await get('simulate_replenishment?'+query)
     if (ticket!==revision) return
     renderPlan(r)
+    if(r.curve) {
+      frontier={...r.curve,signature}
+      delete r.curve
+    }
     current=r
+    showCurve(r)
     el('#download').disabled=false
   } catch {
     if (ticket!==revision) return
+    frontier=null
+    current=null
+    el('#frontier').hidden=true
     el('#planError').textContent='Plan unavailable. Reset or change a setting to retry.'
     el('#counts').textContent='No current result'
     for (const id of ['balance','impact','orders','call','shipment','alternatives','deadline','horizon','sensitivity','moves','trade','rule','cookieStock','holdImpact']) el('#'+id).replaceChildren()
@@ -438,7 +593,7 @@ for (const button of controls) {
   }
 }
 el('#hold').onchange=e=>{hold=e.target.value; loadPlan()}
-el('#clear').onclick=()=>{basis='committed'; packs=0; strategy='priority'; hold=''; el('#hold').value=''; loadPlan()}
+el('#clear').onclick=()=>{frontier=null;goal.value=135;basis='committed'; packs=0; strategy='priority'; hold=''; el('#hold').value=''; loadPlan()}
 el('#download').onclick=()=>{
   const {today,basis,extra_packs,strategy,hold_lot}=current
   const receipt={simulation:true,snapshot:today,exported_at:new Date().toISOString(),
