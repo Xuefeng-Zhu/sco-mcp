@@ -10,7 +10,7 @@ The [indoor readings](../src/data/warehouse-humidity.csv) are a synthetic extens
 
 Open [humidity risk](https://sco-mcp.developer.iris-cloud.app/rush/api/humidity_risk) or use the MCP tool of the same name. Sam can start at the receiving dock, then check dry storage before the December 14 forecast peak. A reading exactly at 75% does not count as a breach.
 
-Each CSV row records the warehouse ID, calendar day, zone and maximum relative humidity in percent. [The calculation](../src/humidity.py) considers only the 21 days **before** the snapshot for warehouses in the current forecast. It reports the available observation count, rejects duplicate days and invalid percentages, and sorts by breach count, peak, warehouse and zone. Outside the sample window it returns an empty history. Historical peaks never create new issues.
+The new table uses one row per `location`, `day` and `zone`. The location matches the SCO warehouse. The added `peak_rh` column records the highest indoor relative humidity for that zone on that day, as a percentage. The forecast tells Sam when to check the building. This history tells Sam which zone to inspect first. [The calculation](../src/humidity.py) considers only the 21 days **before** the snapshot for warehouses in the current forecast. It reports the available observation count, rejects duplicate days and invalid percentages, and sorts by breach count, peak, warehouse and zone. Outside the sample window it returns an empty history. Historical peaks never create new issues.
 
 The [optional Open-Meteo mode](../README.md#open-meteo) supplies outdoor forecasts and leaves the simulated indoor history unchanged.
 
