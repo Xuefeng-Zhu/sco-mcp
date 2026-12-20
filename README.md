@@ -2,7 +2,9 @@
 
 ## TL;DR
 
-**Why can one more pack delay a customer?** Open the [Monday plan](https://sco-mcp.developer.iris-cloud.app/rush/#rescue) and select **Date & ID +5 → +6** below the chart. The queue falls from 120 to 119 ready. Inspect the affected customers, then set **Target orders** to **135**. The first two rules need 35 packs. **Max protected** needs 33. Select its result to check which promises change.
+**Why can one more pack delay a customer?** In the public [Monday plan](https://sco-mcp.developer.iris-cloud.app/rush/#rescue), choose **Date & ID** and try **+5** and **+6** in turn. The queue falls from 120 to 119 ready. Compare the orders that have to wait.
+
+**New in the [1.2.1 source install](#clean-install)** — Open the local Monday plan and select **Date & ID +5 → +6** below the chart. Inspect the affected customers, then set **Target orders** to **135**. The first two rules need 35 packs. **Max protected** needs 33. The hosted 1.2.0 demo supports individual scenarios. Run the checkout for the chart and target search.
 
 On December 11, Sam is **50 candy cane packs short** for Monday. A delivery could bring all 140 orders within reach. If Sam also holds the first eligible gingerbread lot for inspection, only **133** are ready. [Ask SCO MCP in your browser](https://sco-mcp.developer.iris-cloud.app/rush/#ask) to see the evidence from InterSystems Supply Chain Orchestrator. No login or chat client required.
 
@@ -64,7 +66,7 @@ The [planner](src/rescue.py) simulates which orders Sam can pack at `LOC-WARE-00
 
 Sam should confirm whether at least 50 usable packs can arrive from Cocoa Ridge by Monday. The simulation assumes additional packs pass inspection and are available before packing. It excludes unconfirmed receipts, transport time and labor limits. It never places a purchase order, changes inventory or promises delivery. [Independent CSV checks](tests/test_rescue.py) verify all eight scenarios.
 
-### Find the first quantity that works
+### Find the first quantity that works (local 1.2.1)
 
 The [planner](src/rescue.py) evaluates all 51 whole quantities from 0 through 50 against the same inventory and Monday order list. The browser requests this comparison with `GET /rush/api/simulate_replenishment?curve=1`. The default API response and the nine public MCP tools retain their existing payloads. A different date basis or inspection hold loads a new curve.
 
